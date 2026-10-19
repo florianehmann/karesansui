@@ -28,6 +28,7 @@
 .endm
 
 .section .text
+
     .globl _start
 _start:
     la   sp, _stack_top
@@ -35,47 +36,79 @@ _start:
     call echo_loop
     j    exit
 
-# print welcome banner
-banner:
+# Transmit a character via the UART
+#
+# Arguments
+# a0: Character to be transmitted
+# 
+# Clobbers: t0, t1
+UART_putc:
     li   t0, UART_BASE
-    la   t1, banner_msg
-1:
-    UART_WAIT_TX_READY t0, t2
-    lbu  t2, 0(t1)
-    beqz t2, 2f
-    sb   t2, UART_THR(t0)
-    addi t1, t1, 1
-    j    1b
-2:
+    UART_WAIT_TX_READY t0, t1
+    sb   a0, UART_THR(t0)
     ret
 
-# wait for character received and echo it back
+# Print welcome banner
+banner:
+    # push caller state on stack
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+    sw   s0, 8(sp)
+
+    la   s0, banner_msg
+1:
+    lbu  a0, 0(s0)
+    beqz a0, 2f
+    call UART_putc
+    addi s0, s0, 1
+    j    1b
+2:
+    # pull caller state from stack
+    lw   ra, 12(sp)
+    lw   s0, 8(sp)
+    addi sp, sp, 16
+
+    ret
+
+# Wait for character received and echo it back
 echo_loop:
+    # push caller state on stack
+    addi sp, sp, -16
+    sw   ra, 12(sp)
+    sw   s0, 8(sp)
+    sw   s1, 4(sp)
+    sw   s2, 0(sp)
+
+
     li   t0, UART_BASE
-    li   t2, NL
-    li   t3, CR
+    li   s1, NL
+    li   s2, CR
 .Lecho_loop_check_data_ready:
     lbu  t1, UART_LSR(t0)
     andi t1, t1, UART_LSR_DATA_READY
     beqz t1, .Lecho_loop_check_data_ready
 
+    lbu  a0, UART_RHR(t0)
+
     # return on NL and CR
-    lbu  t1, UART_RHR(t0)
-    beq  t1, t2, .Lecho_loop_exit_subroutine
-    beq  t1, t3, .Lecho_loop_exit_subroutine
-
-    UART_WAIT_TX_READY t0, t4
-
-    # transmit character
-    sb   t1, UART_THR(t0)
+    beq  a0, s1, .Lecho_loop_exit_subroutine
+    beq  a0, s2, .Lecho_loop_exit_subroutine
+    
+    call UART_putc
 
     j    .Lecho_loop_check_data_ready
 
 .Lecho_loop_exit_subroutine:
     # print NL on return
-    li   t1, NL
-    UART_WAIT_TX_READY t0, t4
-    sb   t1, UART_THR(t0)
+    li   a0, NL
+    call UART_putc
+
+    # pull caller state from stack
+    lw   ra, 12(sp)
+    lw   s0, 8(sp)
+    lw   s1, 4(sp)
+    lw   s2, 0(sp)
+    addi sp, sp, 16
 
     ret
 

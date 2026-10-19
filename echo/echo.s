@@ -20,6 +20,13 @@
 .equ NL, '\n'
 .equ CR, '\r'
 
+.macro UART_WAIT_TX_READY base, scratch
+.Lwait_tx_ready\@:
+    lbu  \scratch, UART_LSR(\base)
+    andi \scratch, \scratch, UART_LSR_THR_EMPTY
+    beqz \scratch, .Lwait_tx_ready\@
+.endm
+
 .section .text
     .globl _start
 _start:
@@ -32,19 +39,14 @@ _start:
 banner:
     li   t0, UART_BASE
     la   t1, banner_msg
-    
-    # TODO: make this a macro
-_check_thr_empty:
-    lbu  t2, UART_LSR(t0)
-    andi t2, t2, UART_LSR_THR_EMPTY
-    beqz t2, _check_thr_empty
-_transmit_char:
+1:
+    UART_WAIT_TX_READY t0, t2
     lbu  t2, 0(t1)
-    beqz t2, 1f
+    beqz t2, 2f
     sb   t2, UART_THR(t0)
     addi t1, t1, 1
-    j    _check_thr_empty
-1:
+    j    1b
+2:
     ret
 
 # wait for character received and echo it back
@@ -52,33 +54,27 @@ echo_loop:
     li   t0, UART_BASE
     li   t2, NL
     li   t3, CR
-_check_data_ready:
+.Lecho_loop_check_data_ready:
     lbu  t1, UART_LSR(t0)
     andi t1, t1, UART_LSR_DATA_READY
-    beqz t1, _check_data_ready
+    beqz t1, .Lecho_loop_check_data_ready
 
     # return on NL and CR
     lbu  t1, UART_RHR(t0)
-    beq  t1, t2, _exit_subroutine
-    beq  t1, t3, _exit_subroutine
+    beq  t1, t2, .Lecho_loop_exit_subroutine
+    beq  t1, t3, .Lecho_loop_exit_subroutine
 
-_wait_tx_ready:
-    lbu  t4, UART_LSR(t0)
-    andi t4, t4, UART_LSR_THR_EMPTY
-    beqz t4, _wait_tx_ready
+    UART_WAIT_TX_READY t0, t4
 
     # transmit character
     sb   t1, UART_THR(t0)
 
-    j    _check_data_ready
+    j    .Lecho_loop_check_data_ready
 
-_exit_subroutine:
+.Lecho_loop_exit_subroutine:
     # print NL on return
     li   t1, NL
-_wait_tx_ready_again:
-    lbu  t4, UART_LSR(t0)
-    andi t4, t4, UART_LSR_THR_EMPTY
-    beqz t4, _wait_tx_ready_again
+    UART_WAIT_TX_READY t0, t4
     sb   t1, UART_THR(t0)
 
     ret

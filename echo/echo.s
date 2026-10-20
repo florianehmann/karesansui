@@ -20,13 +20,6 @@
 .equ NL, '\n'
 .equ CR, '\r'
 
-.macro UART_WAIT_TX_READY base, scratch
-.Lwait_tx_ready\@:
-    lbu  \scratch, UART_LSR(\base)
-    andi \scratch, \scratch, UART_LSR_THR_EMPTY
-    beqz \scratch, .Lwait_tx_ready\@
-.endm
-
 .section .text
 
     .globl _start
@@ -44,8 +37,28 @@ _start:
 # Clobbers: t0, t1
 UART_putc:
     li   t0, UART_BASE
-    UART_WAIT_TX_READY t0, t1
+1:
+    lbu  t1, UART_LSR(t0)
+    andi t1, t1, UART_LSR_THR_EMPTY
+    beqz t1, 1b
+
     sb   a0, UART_THR(t0)
+    ret
+
+# Receive a character via the UART
+#
+# Returns
+# a0: The received character
+# 
+# Clobbers: t0, t1
+UART_getc:
+    li   t0, UART_BASE
+1:
+    lbu  t1, UART_LSR(t0)
+    andi t1, t1, UART_LSR_DATA_READY
+    beqz t1, 1b
+
+    lbu  a0, UART_RHR(t0)
     ret
 
 # Print welcome banner
@@ -77,22 +90,16 @@ echo_loop:
     sw   ra, 12(sp)
     sw   s0, 8(sp)
     sw   s1, 4(sp)
-    sw   s2, 0(sp)
 
+    li   s0, NL
+    li   s1, CR
 
-    li   t0, UART_BASE
-    li   s1, NL
-    li   s2, CR
 .Lecho_loop_check_data_ready:
-    lbu  t1, UART_LSR(t0)
-    andi t1, t1, UART_LSR_DATA_READY
-    beqz t1, .Lecho_loop_check_data_ready
-
-    lbu  a0, UART_RHR(t0)
+    call UART_getc
 
     # return on NL and CR
+    beq  a0, s0, .Lecho_loop_exit_subroutine
     beq  a0, s1, .Lecho_loop_exit_subroutine
-    beq  a0, s2, .Lecho_loop_exit_subroutine
     
     call UART_putc
 
@@ -107,7 +114,6 @@ echo_loop:
     lw   ra, 12(sp)
     lw   s0, 8(sp)
     lw   s1, 4(sp)
-    lw   s2, 0(sp)
     addi sp, sp, 16
 
     ret

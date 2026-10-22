@@ -35,9 +35,10 @@ void echo() {
     while (1) {
         char c = getc();
         switch (c) {
-            // this isn't working yet
+            case '\x7f':
             case '\b':
                 puts("\b \b");
+                break;
             case '\r':
                 putc('\n');
                 return;

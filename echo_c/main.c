@@ -1,19 +1,28 @@
 #include <stdint.h>
 
-#define UART                ((volatile uint8_t  *) 0x10000000u)
+#define UART0               ((volatile uint8_t *) 0x10000000u)
 
-#define UART_RHR            0
-#define UART_THR            0
-#define UART_LSR            5
+#define Reg(reg)            ((volatile uint8_t *)(UART0 + (reg)))
+#define ReadReg(reg)        (*(Reg(reg)))
+#define WriteReg(reg, v)    (*(Reg(reg)) = (v))
 
-#define UART_LSR_THR_EMPTY  (1 << 5)
+#define RHR                 0
+#define THR                 0
+#define LSR                 5
+#define LSR_RX_READY        (1 << 0)
+#define LSR_TX_IDLE         (1 << 5)
 
 #define SIFIVE_TEST         ((volatile uint32_t *) 0x00100000u)
 #define SIFIVE_TEST_POFF    0x5555
 
 static void putc(char c) {
-    while (!(*(UART + UART_LSR) & UART_LSR_THR_EMPTY)) {}
-    *(UART + UART_THR) = (uint8_t) c;
+    while ((ReadReg(LSR) & LSR_TX_IDLE) == 0) ;
+    WriteReg(THR, c);
+}
+
+static char getc() {
+    while ((ReadReg(LSR) & LSR_RX_READY) == 0) ;
+    return ReadReg(RHR);
 }
 
 static void puts(const char *s) {
@@ -22,8 +31,25 @@ static void puts(const char *s) {
 
 static void poweroff(void) { *SIFIVE_TEST = SIFIVE_TEST_POFF; }
 
+void echo() {
+    while (1) {
+        char c = getc();
+        switch (c) {
+            // this isn't working yet
+            case '\b':
+                puts("\b \b");
+            case '\r':
+                putc('\n');
+                return;
+            default:
+                putc(c);
+        }
+    }
+}
+
 int main(void) {
     puts("Hello from RV32I C!\n");
+    echo();
     poweroff();
     return 0;
 }

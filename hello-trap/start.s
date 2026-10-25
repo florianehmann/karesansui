@@ -89,20 +89,3 @@ trap_handler:
 
     mret
 
-main:
-    li      t0, 'B'
-    li      t1, 0x10000000
-    sb      t0, 0(t1)
-
-    ecall
-
-    # relies on t1 being intact after ecall
-    li      t0, 'C'
-    sb      t0, 0(t1)
-
-    li      t0, 0x5555
-    li      t1, 0x00100000
-    sw      t0, 0(t1)
-
-    ret
-    

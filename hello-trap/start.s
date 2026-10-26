@@ -1,3 +1,44 @@
+.macro STORE_CONTEXT
+    addi    sp, sp, -64
+    sw      t0, 60(sp)
+    sw      t1, 56(sp)
+    sw      t2, 52(sp)
+    sw      t3, 48(sp)
+    sw      t4, 44(sp)
+    sw      t5, 40(sp)
+    sw      t6, 36(sp)
+    sw      a0, 32(sp)
+    sw      a1, 28(sp)
+    sw      a2, 24(sp)
+    sw      a3, 20(sp)
+    sw      a4, 16(sp)
+    sw      a5, 12(sp)
+    sw      a6, 8(sp)
+    sw      a7, 4(sp)
+    sw      ra, 0(sp)
+.endm
+
+.macro RESTORE_CONTEXT
+    lw      t0, 60(sp)
+    lw      t1, 56(sp)
+    lw      t2, 52(sp)
+    lw      t3, 48(sp)
+    lw      t4, 44(sp)
+    lw      t5, 40(sp)
+    lw      t6, 36(sp)
+    lw      a0, 32(sp)
+    lw      a1, 28(sp)
+    lw      a2, 24(sp)
+    lw      a3, 20(sp)
+    lw      a4, 16(sp)
+    lw      a5, 12(sp)
+    lw      a6, 8(sp)
+    lw      a7, 4(sp)
+    lw      ra, 0(sp)
+    addi    sp, sp, 64
+.endm
+
+
 .section .text.init
     .globl  _start
 _start:
@@ -43,16 +84,11 @@ trap_handler:
     csrrw   sp, mscratch, sp
 
 .Ltrap_handler_body:
-
-    # save clobbered registers
-    addi    sp, sp, -16
-    sw      t0, 12(sp)
-    sw      t1, 8(sp)
+    STORE_CONTEXT
 
     # do a thing
-    li      t0, 'A'
-    li      t1, 0x10000000
-    sb      t0, 0(t1)
+    li      a0, 'A'
+    call    putc
 
     # clobber harder
     li      t1, 0
@@ -71,10 +107,7 @@ trap_handler:
     beq     t0, t1, .Ltrap_handler_exit_to_M
 
 .Ltrap_handler_exit_to_S_or_U:
-    # restore clobbered registers
-    lw      t0, 12(sp)
-    lw      t1, 8(sp)
-    addi    sp, sp, 16
+    RESTORE_CONTEXT
 
     # restore unprivileged sp and keep kernel sp in mscratch
     csrrw   sp, mscratch, sp
@@ -82,10 +115,7 @@ trap_handler:
     mret
 
 .Ltrap_handler_exit_to_M:
-    # restore clobbered registers
-    lw      t0, 12(sp)
-    lw      t1, 8(sp)
-    addi    sp, sp, 16
+    RESTORE_CONTEXT
 
     mret
 

@@ -62,13 +62,13 @@ _start:
 3:  j       3b
 
 set_up_handler:
-    la      t0, trap_handler            # address of trap handler
+    la      t0, trap_entry              # address of trap handler
     csrw    mtvec, t0                   # writes t0 into CSR mtvec
     ret
 
 # align to 4 bytes because low two bits of mtvec are mode field
 .balign 4
-trap_handler:
+trap_entry:
     # sp can be set to arbitrary value by user mode code
     # can't be trusted here
     # we use the kernel stack with pointer parked in mscratch
@@ -86,18 +86,7 @@ trap_handler:
 .Ltrap_handler_body:
     STORE_CONTEXT
 
-    # do a thing
-    li      a0, 'A'
-    call    putc
-
-    # clobber harder
-    li      t1, 0
-
-    # advance mepc to point to instruction after trap origin
-    # TODO only do this for exceptions, not for interrupts
-    csrr    t0, mepc
-    addi    t0, t0, 4                   # TODO assumes uncompressed instructions
-    csrw    mepc, t0
+    call trap_handler
 
     # figure out which mode we return to
     csrr    t0, mstatus

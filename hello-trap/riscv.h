@@ -1,6 +1,25 @@
 #pragma once
 
+#define MSTATUS_MPP_MASK (3 << 11)
+#define MSTATUS_MPP_M    (3 << 11)
+#define MSTATUS_MPP_S    (1 << 11)
+#define MSTATUS_MPP_U    (0 << 11)
+
+#ifndef __ASSEMBLER__
+
 #include <stdint.h>
+
+// --- mstatus, Machine Status Register ---
+
+static inline uint32_t
+r_mstatus(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mstatus" : "=r"(x));
+    return x;
+}
+
+// --- mepc ---
 
 static inline uint32_t
 r_mepc(void)
@@ -15,3 +34,5 @@ w_mepc(uint32_t x)
 {
   asm volatile("csrw mepc, %0" : : "r"(x));
 }
+
+#endif // __ASSEMBLER__

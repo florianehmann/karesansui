@@ -2,7 +2,7 @@
 
 CFLAGS_COMMON="--target=riscv32-unknown-elf -march=rv32i -mabi=ilp32 -nostdlib -g"
 CFLAGS="$CFLAGS_COMMON -Wmissing-prototypes -Wall -Wextra -ffreestanding -O0"
-clang $CFLAGS_COMMON -c start.s -o start.o
+clang $CFLAGS_COMMON -c start.S -o start.o
 clang $CFLAGS -c main.c -o main.o
 clang $CFLAGS -c uart.c -o uart.o
 clang $CFLAGS -c trap.c -o trap.o

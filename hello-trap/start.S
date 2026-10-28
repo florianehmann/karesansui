@@ -1,3 +1,5 @@
+#include "riscv.h"
+
 .macro STORE_CONTEXT
     addi    sp, sp, -64
     sw      t0, 60(sp)
@@ -87,13 +89,8 @@ trap_entry:
     STORE_CONTEXT
 
     call trap_handler
-
-    # figure out which mode we return to
-    csrr    t0, mstatus
-    srli    t0, t0, 11                  # MPP is bits 12:11, shift to 1:0
-    andi    t0, t0, 0b11                # keep only MPP bits
-    li      t1, 0b11                    # MPP = 11 -> return to M-mode
-    beq     t0, t1, .Ltrap_handler_exit_to_M
+    li      t0, MSTATUS_MPP_M
+    beq     a0, t0, .Ltrap_handler_exit_to_M
 
 .Ltrap_handler_exit_to_S_or_U:
     RESTORE_CONTEXT

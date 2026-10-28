@@ -1,3 +1,5 @@
 #pragma once
 
-void        trap_handler(void);
+#include <stdint.h>
+
+uint32_t        trap_handler(void);

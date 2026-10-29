@@ -2,24 +2,38 @@
 #include "riscv.h"
 #include "uart.h"
 
+static const char digits[] = "0123456789abcdef";
+
 static void
 printint(uint32_t number, int base, int is_signed)
 {
-  // if number should be interpreted as signed and it's less than zero
-  int negative = 0;
-  uint32_t x;
-  if (is_signed && ((int32_t) number < 0)) {
-    x = -number;
-    negative = 1;
-  } else {
-    x = number;
-  }
+    int negative = 0;
+    uint32_t x;
+    if (is_signed && ((int32_t) number < 0)) {
+        x = -number;
+        negative = 1;
+    } else {
+        x = number;
+    }
 
-  // NEXT TODO: fill buffer and print
+    int i = 0;
+    char buf[32];
+    do {
+        buf[i++] = digits[x % base];
+    } while ((x /= base) != 0);
+
+    if (negative)
+        putc('-');
+
+    while (i > 0)
+        putc(buf[--i]);
 }
 
 uint32_t trap_handler(void) {
     puts("Entered M-mode trap handler\n");
+
+    printint(254, 10, 0);
+    putc('\n');
 
     // advance mepc to point to instruction after trap origin
     // TODO only do this for exceptions, not for interrupts

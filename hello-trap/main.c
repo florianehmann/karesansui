@@ -2,11 +2,11 @@
 #include "uart.h"
 
 int main(void) {
-    putc('B');    
+    puts("Starting kernel\n");    
     asm volatile("ecall" ::: "memory");
-    putc('B');
 
     // hacky exit
+    puts("Requesting exit\n");
     *((volatile uint16_t *) 0x00100000) = 0x5555;
     return 0;
 }

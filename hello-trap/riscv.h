@@ -32,7 +32,17 @@ r_mepc(void)
 static inline void
 w_mepc(uint32_t x)
 {
-  asm volatile("csrw mepc, %0" : : "r"(x));
+    asm volatile("csrw mepc, %0" : : "r"(x));
+}
+
+// --- mcause, Machine Cause Register ---
+
+static inline uint32_t
+r_mcause(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mcause" : "=r"(x));
+    return x;
 }
 
 #endif // __ASSEMBLER__

@@ -32,8 +32,15 @@ printint(uint32_t number, int base, int is_signed)
 uint32_t trap_handler(void) {
     puts("Entered M-mode trap handler\n");
 
-    printint(254, 10, 0);
+    puts("\tmcause = 0x");
+    printint(r_mcause(), 16, 0);
     putc('\n');
+    puts("\tmepc   = 0x");
+    printint(r_mepc(), 16, 0);
+    putc('\n');
+
+    // TODO: handle cause appropriately
+    // NEXT TODO: handle illegal instruction cause
 
     // advance mepc to point to instruction after trap origin
     // TODO only do this for exceptions, not for interrupts

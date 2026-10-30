@@ -1,9 +1,12 @@
 #pragma once
 
-#define MSTATUS_MPP_MASK (3 << 11)
-#define MSTATUS_MPP_M    (3 << 11)
-#define MSTATUS_MPP_S    (1 << 11)
-#define MSTATUS_MPP_U    (0 << 11)
+#define MSTATUS_MPP_MASK    (3 << 11)
+#define MSTATUS_MPP_M       (3 << 11)
+#define MSTATUS_MPP_S       (1 << 11)
+#define MSTATUS_MPP_U       (0 << 11)
+
+#define CAUSE_ILLEGAL_INSTR 2
+#define CAUSE_ECALL_FROM_M  11
 
 #ifndef __ASSEMBLER__
 

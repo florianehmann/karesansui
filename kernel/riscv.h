@@ -6,11 +6,33 @@
 #define MSTATUS_MPP_U       (0 << 11)
 
 #define CAUSE_ILLEGAL_INSTR 2
+#define CAUSE_TIMER         7
 #define CAUSE_ECALL_FROM_M  11
+
+// TODO: find better place for it
+#define CLINT               0x02000000UL
+#define MTIME               (*(volatile uint64_t *) (CLINT + 0xbff8))
+#define MTIMECMP(h)         (*(volatile uint64_t *) (CLINT + 0x4000 + 8*(h)))
 
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
+
+// --- mie, Machine Interrupt Enable Register ---
+
+static inline uint32_t
+r_mie(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mie" : "=r"(x));
+    return x;
+}
+
+static inline void
+w_mie(uint32_t x)
+{
+    asm volatile("csrw mie, %0" : : "r"(x));
+}
 
 // --- mstatus, Machine Status Register ---
 
@@ -20,6 +42,12 @@ r_mstatus(void)
     uint32_t x;
     asm volatile("csrr %0, mstatus" : "=r"(x));
     return x;
+}
+
+static inline void
+w_mstatus(uint32_t x)
+{
+    asm volatile("csrw mstatus, %0" : : "r"(x));
 }
 
 // --- mepc ---

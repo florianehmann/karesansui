@@ -53,6 +53,17 @@ uint32_t trap_handler(void) {
                 puts("not explicitly handled");
         }
         puts(")\n");
+    } else {
+        puts(" (");
+        switch (exception_code) {
+            case CAUSE_TIMER:
+                puts("Timer");
+                MTIMECMP(0) += 10000000;
+                break;
+            default:
+                puts("not explicitly handled");
+        }
+        puts(")\n");
     }
 
     // advance mepc to point to instruction after trap origin

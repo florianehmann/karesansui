@@ -1,9 +1,12 @@
 #pragma once
 
+#define MSTATUS_MIE         (1 << 3)
 #define MSTATUS_MPP_MASK    (3 << 11)
 #define MSTATUS_MPP_M       (3 << 11)
 #define MSTATUS_MPP_S       (1 << 11)
 #define MSTATUS_MPP_U       (0 << 11)
+
+#define MIE_MTIE            (1 << 7)
 
 #define CAUSE_ILLEGAL_INSTR 2
 #define CAUSE_TIMER         7
@@ -17,6 +20,15 @@
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
+
+// --- mhartid, Machine Hart ID ---
+static inline uint32_t
+r_mhartid(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mhartid" : "=r"(x));
+    return x;
+}
 
 // --- mie, Machine Interrupt Enable Register ---
 
@@ -74,6 +86,12 @@ r_mcause(void)
     uint32_t x;
     asm volatile("csrr %0, mcause" : "=r"(x));
     return x;
+}
+
+static inline void
+ecall(void)
+{
+    asm volatile("ecall" ::: "memory");
 }
 
 #endif // __ASSEMBLER__

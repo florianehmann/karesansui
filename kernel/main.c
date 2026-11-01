@@ -5,19 +5,18 @@
 static void
 timer_init(void)
 {
-    // TODO read hartid from register
     // TODO find better place for platform constants
-    // TODO define register offset constants
-    MTIMECMP(0) = MTIME + 10000000;     // 10 MHz tick rate on qemu virt
-    w_mie(r_mie() | (1 << 7));          // MTIE
-    w_mstatus(r_mstatus() | (1 << 3));  // MIE
+    //      or better yet, read from devicetree
+    MTIMECMP(r_mhartid()) = MTIME + 10000000;     // 10 MHz tick rate on qemu virt
+    w_mie(r_mie() | MIE_MTIE);
+    w_mstatus(r_mstatus() | MSTATUS_MIE);
 }
 
 int main(void) {
     puts("Initializing timer\n");    
     timer_init();
 
-    asm volatile("ecall" ::: "memory");
+    ecall();
 
     while (1) {}
 

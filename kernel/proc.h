@@ -71,7 +71,7 @@ enum procstate { UNUSED, RUNNABLE, RUNNING };
 struct proc {
 	int pid;
     enum procstate state;
-	struct trapframe *trapframe;
+	struct trapframe trapframe;
 	struct context context;
 	char name[16];
 };

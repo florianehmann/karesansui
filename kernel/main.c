@@ -12,6 +12,12 @@ timer_init(void)
     w_mstatus(r_mstatus() | MSTATUS_MIE);
 }
 
+static void
+start_dummy_process(void)
+{
+    // NEXT TODO: start dummy process a
+}
+
 int main(void) {
     puts("Initializing timer\n");    
     timer_init();

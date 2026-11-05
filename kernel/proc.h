@@ -66,7 +66,7 @@ struct hart {
 
 extern struct hart hart_state;
 
-enum procstate { UNUSED, RUNNABLE, RUNNING };
+enum procstate { UNUSED, USED, RUNNABLE, RUNNING };
 
 struct proc {
 	int pid;
@@ -76,3 +76,5 @@ struct proc {
 	char name[16];
 };
 
+void scheduler(void);
+void setup_dummy_processes(void);

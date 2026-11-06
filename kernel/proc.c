@@ -1,4 +1,5 @@
 #include "proc.h"
+#include "string.h"
 #include "uart.h"
 
 #define NTASK               2       // fixed for now
@@ -48,16 +49,10 @@ setup_dummy_processes(void)
     dummy_a_proc->context.ra = (uint32_t) &dummy_a;
     dummy_a_proc->context.sp = (uint32_t) &stacks[0] + PROC_STACK_SIZE;
 
-    struct proc dummy_b = {
-        .pid = 3,
-        .state = RUNNABLE,
-        .name = "ProcB",
-    };
-    dummy_b.context.ra = (uint32_t) &dummy_b;
-    dummy_b.context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
-
-    procs[0] = dummy_a;
-    procs[1] = dummy_b;
+    struct proc *dummy_b_proc = allocproc();
+    dummy_b_proc->state = RUNNABLE;
+    dummy_b_proc->context.ra = (uint32_t) &dummy_b;
+    dummy_b_proc->context.sp = (uint32_t) &stacks[0] + PROC_STACK_SIZE;
 }
 
 static void
@@ -79,6 +74,22 @@ dummy_b(void)
 void
 scheduler(void)
 {
-    
+    // find runnable process
+    static unsigned int i = 0;
+    int found = 0;
+    struct proc *p;
+    while (!found) {
+        p = &procs[i++];
+        if (p->state == RUNNABLE) {
+            found = 1;
+            break;
+        }
+
+        if (i >= NTASK) i = 0;
+    }
+
+    puts("Scheduler found process ");
+    printint(p->pid, 10, 0);
+    putc('\n');
 }
 

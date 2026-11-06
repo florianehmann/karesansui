@@ -22,8 +22,6 @@ int main(void) {
     
     scheduler();
 
-    while (1) {}
-
     // hacky exit
     puts("Requesting exit\n");
     *((volatile uint16_t *) 0x00100000) = 0x5555;

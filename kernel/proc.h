@@ -20,6 +20,8 @@ struct context {
 	uint32_t s11;
 };
 
+void    swtch(struct context *, struct context *);
+
 struct trapframe {
 	// I'm not sure why I need this yet.
 	// might leave it out and see where it becomes a problem

@@ -15,7 +15,7 @@ timer_init(void)
 
 int main(void) {
     puts("Initializing timer\n");    
-    timer_init();
+    // timer_init();
     setup_dummy_processes();
 
     ecall();

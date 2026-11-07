@@ -75,21 +75,17 @@ void
 scheduler(void)
 {
     // find runnable process
-    static unsigned int i = 0;
     int found = 0;
     struct proc *p;
-    while (!found) {
-        p = &procs[i++];
-        if (p->state == RUNNABLE) {
-            found = 1;
-            break;
+    for (unsigned int i = 0; i < NTASK; i++) {
+        p = &procs[i];
+        if (p->state != RUNNABLE) {
+            continue;
         }
-
-        if (i >= NTASK) i = 0;
+        
+        hart_state.proc = p;
+        swtch(&hart_state.proc->context, &p->context);
+        found = 1;
     }
-
-    puts("Scheduler found process ");
-    printint(p->pid, 10, 0);
-    putc('\n');
 }
 

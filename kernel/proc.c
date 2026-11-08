@@ -84,7 +84,7 @@ scheduler(void)
         }
         
         hart_state.proc = p;
-        swtch(&hart_state.proc->context, &p->context);
+        swtch(&hart_state.context, &p->context);
         found = 1;
     }
 }

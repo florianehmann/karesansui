@@ -33,3 +33,5 @@ swtch:
     lw      s10, 48(a1)
     lw      s11, 52(a1)
 
+    ret
+

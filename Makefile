@@ -34,3 +34,6 @@ QEMUOPTS += -d int
 
 qemu: build/kare.elf
 	$(QEMU) $(QEMUOPTS)
+
+qemu-gdb: build/kare.elf
+	$(QEMU) $(QEMUOPTS) -S -s

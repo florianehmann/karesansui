@@ -14,12 +14,26 @@
 
 // TODO: find better place for it
 #define CLINT               0x02000000UL
-#define MTIME               (*(volatile uint64_t *) (CLINT + 0xbff8))
+#define MTIME_L             (*(volatile uint32_t *) (CLINT + 0xbff8))
+#define MTIME_H             (*(volatile uint32_t *) (CLINT + 0xbff8 + 4))
 #define MTIMECMP(h)         (*(volatile uint64_t *) (CLINT + 0x4000 + 8*(h)))
 
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
+
+// --- timer reading and writing ---
+static inline uint64_t
+r_mtime(void)
+{
+    uint32_t mtime_h, mtime_l;
+    do {
+        mtime_h = MTIME_H;
+        mtime_l = MTIME_L;
+    } while (mtime_h != MTIME_H);
+
+    return (((uint64_t) mtime_h) << 32) | mtime_l;
+}
 
 // --- mhartid, Machine Hart ID ---
 static inline uint32_t

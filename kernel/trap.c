@@ -1,4 +1,5 @@
 #include "trap.h"
+#include "proc.h"
 #include "riscv.h"
 #include "uart.h"
 
@@ -20,7 +21,10 @@ uint32_t trap_handler(void) {
     } else {
         switch (exception_code) {
             case CAUSE_TIMER:
-                MTIMECMP(0) += 10000000;
+                // TODO robust wwrite of mtimecmp
+                MTIMECMP(0) = r_mtime() + 1000000;
+                puts("\n.\n");
+                yield();
                 break;
             default: break;
         }

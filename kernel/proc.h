@@ -79,4 +79,5 @@ struct proc {
 };
 
 void scheduler(void);
+void yield(void);
 void setup_dummy_processes(void);

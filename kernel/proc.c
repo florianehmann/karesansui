@@ -1,4 +1,5 @@
 #include "proc.h"
+#include "riscv.h"
 #include "string.h"
 #include "uart.h"
 
@@ -52,30 +53,30 @@ setup_dummy_processes(void)
     struct proc *dummy_b_proc = allocproc();
     dummy_b_proc->state = RUNNABLE;
     dummy_b_proc->context.ra = (uint32_t) &dummy_b;
-    dummy_b_proc->context.sp = (uint32_t) &stacks[0] + PROC_STACK_SIZE;
+    dummy_b_proc->context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
 }
 
 static void
 dummy_a(void)
 {
+    w_mstatus(r_mstatus() | MSTATUS_MIE);
     while (1) {
-        puts("A\n");
+        putc('A');
     }
 }
 
 static void
 dummy_b(void)
 {
+    w_mstatus(r_mstatus() | MSTATUS_MIE);
     while (1) {
-        puts("B\n");
+        putc('B');
     }
 }
 
 void
 scheduler(void)
 {
-    // find runnable process
-    int found = 0;
     struct proc *p;
     for (unsigned int i = 0; i < NTASK; i++) {
         p = &procs[i];
@@ -85,7 +86,14 @@ scheduler(void)
         
         hart_state.proc = p;
         swtch(&hart_state.context, &p->context);
-        found = 1;
     }
+}
+
+void
+yield(void)
+{
+    struct proc *p = hart_state.proc;
+    hart_state.proc = 0;
+    swtch(&p->context, &hart_state.context);
 }
 

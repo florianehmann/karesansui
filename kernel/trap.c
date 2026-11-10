@@ -20,12 +20,17 @@ uint32_t trap_handler(void) {
         }
     } else {
         switch (exception_code) {
-            case CAUSE_TIMER:
+            case CAUSE_TIMER: {
                 // TODO robust wwrite of mtimecmp
-                MTIMECMP(0) = r_mtime() + 1000000;
-                puts("\n.\n");
+                MTIMECMP(0) = r_mtime() + 10000000;
+                putc('.');
+                uint32_t mstatus = r_mstatus();
+                uint32_t mepc = r_mepc();
                 yield();
+                w_mstatus(mstatus);
+                w_mepc(mepc);
                 break;
+            }
             default: break;
         }
     }

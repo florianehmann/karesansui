@@ -60,8 +60,14 @@ static void
 dummy_a(void)
 {
     w_mstatus(r_mstatus() | MSTATUS_MIE);
+    uint64_t last_print = 0;
+    uint64_t current_time = 0;
     while (1) {
-        putc('A');
+        current_time = r_mtime();
+        if (current_time - last_print > 1000000) {
+            putc('A');
+            last_print = current_time;
+        }
     }
 }
 
@@ -69,8 +75,14 @@ static void
 dummy_b(void)
 {
     w_mstatus(r_mstatus() | MSTATUS_MIE);
+    uint64_t last_print = 0;
+    uint64_t current_time = 0;
     while (1) {
-        putc('B');
+        current_time = r_mtime();
+        if (current_time - last_print > 1000000) {
+            putc('B');
+            last_print = current_time;
+        }
     }
 }
 

@@ -1,4 +1,5 @@
 #include "proc.h"
+#include "printk.h"
 #include "riscv.h"
 #include "string.h"
 #include "uart.h"
@@ -97,15 +98,19 @@ scheduler(void)
         }
         
         hart_state.proc = p;
+        p->state = RUNNING;
         swtch(&hart_state.context, &p->context);
+        p->state = RUNNABLE;
+        hart_state.proc = 0;
     }
 }
 
 void
 yield(void)
 {
+    ASSERT((r_mstatus() & MSTATUS_MIE) == 0);
+    ASSERT(hart_state.proc != 0);
     struct proc *p = hart_state.proc;
-    hart_state.proc = 0;
     swtch(&p->context, &hart_state.context);
 }
 

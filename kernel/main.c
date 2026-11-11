@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "printk.h"
 #include "proc.h"
 #include "uart.h"
 #include "riscv.h"
@@ -14,14 +15,14 @@ timer_init(void)
 }
 
 int main(void) {
-    puts("Initializing timer\n");    
     setup_dummy_processes();
+    puts("Initializing timer\n");    
     timer_init();
 
     // ecall();
     
     while (1) { scheduler(); }
-    while (1) {}
+    while (1) { asm volatile("wfi"); }
 
     // hacky exit
     puts("Requesting exit\n");

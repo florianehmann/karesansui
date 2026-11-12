@@ -108,4 +108,10 @@ ecall(void)
     asm volatile("ecall" ::: "memory");
 }
 
+static inline int
+interrupts_enabled(void)
+{
+    return ((r_mstatus() & MSTATUS_MIE) != 0);
+}
+
 #endif // __ASSEMBLER__

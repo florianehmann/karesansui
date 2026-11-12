@@ -16,6 +16,13 @@ struct proc procs[NTASK];
 static void dummy_a(void);
 static void dummy_b(void);
 
+static unsigned int
+allocpid(void)
+{
+    static unsigned int next_pid = 1;
+    return ++next_pid; 
+}
+
 // Look for an UNUSED entry in the process table, init state and return.
 // If there are no free slots, return 0.
 // This avoids dependency on memcpy when initializing process structs directly.
@@ -34,7 +41,7 @@ allocproc(void)
         return 0;
     }
 
-    p->pid = 2; // TODO allocate
+    p->pid = allocpid();
     p->state = USED;
 
     // Set up context to start the process
@@ -47,11 +54,15 @@ void
 setup_dummy_processes(void)
 {
     struct proc *dummy_a_proc = allocproc();
+    if (dummy_a_proc == 0)
+        panic("Failed to allocate process A");
     dummy_a_proc->state = RUNNABLE;
     dummy_a_proc->context.ra = (uint32_t) &dummy_a;
     dummy_a_proc->context.sp = (uint32_t) &stacks[0] + PROC_STACK_SIZE;
 
     struct proc *dummy_b_proc = allocproc();
+    if (dummy_b_proc == 0)
+        panic("Failed to allocate process B");
     dummy_b_proc->state = RUNNABLE;
     dummy_b_proc->context.ra = (uint32_t) &dummy_b;
     dummy_b_proc->context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
@@ -61,6 +72,7 @@ static void
 dummy_a(void)
 {
     w_mstatus(r_mstatus() | MSTATUS_MIE);
+    // NEXT TODO: implement a sleep function and call it here
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
@@ -90,6 +102,7 @@ dummy_b(void)
 void
 scheduler(void)
 {
+    ASSERT(!interrupts_enabled());
     struct proc *p;
     for (unsigned int i = 0; i < NTASK; i++) {
         p = &procs[i];
@@ -100,6 +113,7 @@ scheduler(void)
         hart_state.proc = p;
         p->state = RUNNING;
         swtch(&hart_state.context, &p->context);
+        ASSERT(!interrupts_enabled());
         p->state = RUNNABLE;
         hart_state.proc = 0;
     }
@@ -108,7 +122,7 @@ scheduler(void)
 void
 yield(void)
 {
-    ASSERT((r_mstatus() & MSTATUS_MIE) == 0);
+    ASSERT(!interrupts_enabled());
     ASSERT(hart_state.proc != 0);
     struct proc *p = hart_state.proc;
     swtch(&p->context, &hart_state.context);

@@ -1,9 +1,11 @@
 #include "trap.h"
+#include "printk.h"
 #include "proc.h"
 #include "riscv.h"
 #include "uart.h"
 
 uint32_t trap_handler(void) {
+    ASSERT(!interrupts_enabled());
     uint32_t mcause = r_mcause();
     uint32_t interrupt = mcause >> 31;
     uint32_t exception_code = mcause & 0x7fffffff;

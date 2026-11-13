@@ -4,7 +4,10 @@
 #include "riscv.h"
 #include "uart.h"
 
-uint32_t trap_handler(void) {
+volatile uint32_t tick_counter = 0;
+uint32_t
+trap_handler(void)
+{
     ASSERT(!interrupts_enabled());
     uint32_t mcause = r_mcause();
     uint32_t interrupt = mcause >> 31;
@@ -28,6 +31,8 @@ uint32_t trap_handler(void) {
                 putc('.');
                 uint32_t mstatus = r_mstatus();
                 uint32_t mepc = r_mepc();
+                tick_counter++;
+                // TODO wakeup(&tick_counter);
                 yield();
                 w_mstatus(mstatus);
                 w_mepc(mepc);

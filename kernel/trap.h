@@ -2,4 +2,5 @@
 
 #include <stdint.h>
 
-uint32_t        trap_handler(void);
+extern volatile uint32_t    tick_counter;
+uint32_t                    trap_handler(void);

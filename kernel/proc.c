@@ -2,6 +2,7 @@
 #include "printk.h"
 #include "riscv.h"
 #include "string.h"
+#include "trap.h"
 #include "uart.h"
 
 #define NTASK               2       // fixed for now
@@ -15,6 +16,12 @@ struct proc procs[NTASK];
 
 static void dummy_a(void);
 static void dummy_b(void);
+
+struct proc *
+get_active_process(void)
+{
+    return hart_state.proc; 
+}
 
 static unsigned int
 allocpid(void)
@@ -43,6 +50,7 @@ allocproc(void)
 
     p->pid = allocpid();
     p->state = USED;
+    p->sleep_channel = 0;
 
     // Set up context to start the process
     memset(&p->context, 0, sizeof(p->context));
@@ -71,8 +79,8 @@ setup_dummy_processes(void)
 static void
 dummy_a(void)
 {
-    w_mstatus(r_mstatus() | MSTATUS_MIE);
-    // NEXT TODO: implement a sleep function and call it here
+    enable_interrupts();
+    register_sleep((void *) &tick_counter);
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
@@ -80,6 +88,7 @@ dummy_a(void)
         if (current_time - last_print > 1000000) {
             putc('A');
             last_print = current_time;
+            sleep();
         }
     }
 }
@@ -114,7 +123,6 @@ scheduler(void)
         p->state = RUNNING;
         swtch(&hart_state.context, &p->context);
         ASSERT(!interrupts_enabled());
-        p->state = RUNNABLE;
         hart_state.proc = 0;
     }
 }
@@ -125,6 +133,37 @@ yield(void)
     ASSERT(!interrupts_enabled());
     ASSERT(hart_state.proc != 0);
     struct proc *p = hart_state.proc;
+    p->state = RUNNABLE;
     swtch(&p->context, &hart_state.context);
 }
 
+void
+sleep()
+{
+    struct proc *p = get_active_process();
+    if (p->sleep_channel != 0) {
+        disable_interrupts();
+        p->state = SLEEPING;
+        switch_to_scheduler();
+        enable_interrupts();
+    }
+}
+
+// NEXT: TODO wakup
+
+void
+register_sleep(void *channel)
+{
+    ASSERT(channel != 0);
+    struct proc *p = get_active_process();
+    p->sleep_channel = channel;
+}
+
+void
+switch_to_scheduler()
+{
+    ASSERT(!interrupts_enabled());
+    struct proc *p = get_active_process();
+    ASSERT(p->state != RUNNING);
+    swtch(&p->context, &hart_state.context);
+}

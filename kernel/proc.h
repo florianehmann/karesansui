@@ -68,16 +68,21 @@ struct hart {
 
 extern struct hart hart_state;
 
-enum procstate { UNUSED, USED, RUNNABLE, RUNNING };
+enum procstate { UNUSED, USED, RUNNABLE, RUNNING, SLEEPING };
 
 struct proc {
 	int pid;
     enum procstate state;
 	struct trapframe trapframe;
 	struct context context;
+    void *sleep_channel;
 	char name[16];
 };
 
-void scheduler(void);
-void yield(void);
-void setup_dummy_processes(void);
+struct proc*    get_active_process(void);
+void            scheduler(void);
+void            switch_to_scheduler(void);
+void            yield(void);
+void            sleep(void);
+void            register_sleep(void *);
+void            setup_dummy_processes(void);

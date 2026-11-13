@@ -114,4 +114,16 @@ interrupts_enabled(void)
     return ((r_mstatus() & MSTATUS_MIE) != 0);
 }
 
+static inline void
+enable_interrupts(void)
+{
+    w_mstatus(r_mstatus() | MSTATUS_MIE);
+}
+
+static inline void
+disable_interrupts(void)
+{
+    w_mstatus(r_mstatus() & ~MSTATUS_MIE);
+}
+
 #endif // __ASSEMBLER__

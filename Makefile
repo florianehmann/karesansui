@@ -30,10 +30,13 @@ clean:
 
 QEMUOPTS = -machine virt -bios none -kernel build/kare.elf
 QEMUOPTS += -m 128M -smp 1 -nographic
-QEMUOPTS += -d int
+# QEMUOPTS += -d int
 
 qemu: build/kare.elf
 	$(QEMU) $(QEMUOPTS)
 
 qemu-gdb: build/kare.elf
 	$(QEMU) $(QEMUOPTS) -S -s
+
+gdb: build/kare.elf
+	riscv64-elf-gdb -x gdbinit $<

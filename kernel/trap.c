@@ -17,7 +17,7 @@ trap_handler(void)
             case CAUSE_ILLEGAL_INSTR:
                 // exit virt machine for now
                 *((volatile uint16_t *) 0x00100000) = 0x5555;
-                while (1) {}
+                for (;;) {}
                 break;
             case CAUSE_ECALL_FROM_M:
                 break;
@@ -26,14 +26,16 @@ trap_handler(void)
     } else {
         switch (exception_code) {
             case CAUSE_TIMER: {
-                // TODO robust wwrite of mtimecmp
+                // TODO robust write of mtimecmp
                 MTIMECMP(0) = r_mtime() + 10000000;
                 putc('.');
                 uint32_t mstatus = r_mstatus();
                 uint32_t mepc = r_mepc();
                 tick_counter++;
-                // TODO wakeup(&tick_counter);
-                yield();
+                wakeup((void *) &tick_counter);
+                if (hart_state.proc != 0) {
+                    yield();
+                }
                 w_mstatus(mstatus);
                 w_mepc(mepc);
                 break;

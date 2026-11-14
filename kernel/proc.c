@@ -80,7 +80,6 @@ static void
 dummy_a(void)
 {
     enable_interrupts();
-    register_sleep((void *) &tick_counter);
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
@@ -88,6 +87,7 @@ dummy_a(void)
         if (current_time - last_print > 1000000) {
             putc('A');
             last_print = current_time;
+            register_sleep((void *) &tick_counter);
             sleep();
         }
     }
@@ -96,7 +96,7 @@ dummy_a(void)
 static void
 dummy_b(void)
 {
-    w_mstatus(r_mstatus() | MSTATUS_MIE);
+    enable_interrupts();
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
@@ -104,6 +104,8 @@ dummy_b(void)
         if (current_time - last_print > 1000000) {
             putc('B');
             last_print = current_time;
+            register_sleep((void *) &tick_counter);
+            sleep();
         }
     }
 }
@@ -112,18 +114,33 @@ void
 scheduler(void)
 {
     ASSERT(!interrupts_enabled());
-    struct proc *p;
-    for (unsigned int i = 0; i < NTASK; i++) {
-        p = &procs[i];
-        if (p->state != RUNNABLE) {
-            continue;
+    for (;;) {
+        int found_runnable_proc = 0;
+        struct proc *p;
+        for (unsigned int i = 0; i < NTASK; i++) {
+            p = &procs[i];
+            if (p->state != RUNNABLE) {
+                continue;
+            }
+            found_runnable_proc = 1;
+            
+            hart_state.proc = p;
+            p->state = RUNNING;
+            swtch(&hart_state.context, &p->context);
+            ASSERT(!interrupts_enabled());
+            hart_state.proc = 0;
         }
-        
-        hart_state.proc = p;
-        p->state = RUNNING;
-        swtch(&hart_state.context, &p->context);
-        ASSERT(!interrupts_enabled());
-        hart_state.proc = 0;
+
+        if (!found_runnable_proc) {
+            // if all processes are sleeping, scheduler waits for interrupts
+            // before trying to schedule jobs again
+            asm volatile("wfi");
+
+            // we need to briefly turn interrupts on to allow the tick handler
+            // to run, otherwise sleeping processes won't be woken up
+            enable_interrupts();
+            disable_interrupts();
+        }
     }
 }
 
@@ -140,16 +157,33 @@ yield(void)
 void
 sleep()
 {
+    // TODO: only turn interrupts back on when they were on previously
+    //       xv6 handles this with its intena
+    disable_interrupts();
     struct proc *p = get_active_process();
     if (p->sleep_channel != 0) {
-        disable_interrupts();
         p->state = SLEEPING;
         switch_to_scheduler();
-        enable_interrupts();
     }
+    enable_interrupts();
 }
 
-// NEXT: TODO wakup
+void
+wakeup(void *channel)
+{
+    struct proc *p;
+    for (p = procs; p < &procs[NTASK]; p++) {
+        if (p->sleep_channel == channel) {
+            // signal that the wakeup happened
+            // can happen before the process has actually gone to sleep
+            p->sleep_channel = 0;
+
+            if (p->state == SLEEPING) {
+                p->state = RUNNABLE;
+            }
+        }
+    }
+}
 
 void
 register_sleep(void *channel)

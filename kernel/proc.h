@@ -80,9 +80,10 @@ struct proc {
 };
 
 struct proc*    get_active_process(void);
-void            scheduler(void);
+void            scheduler(void) __attribute__((noreturn));
 void            switch_to_scheduler(void);
 void            yield(void);
 void            sleep(void);
+void            wakeup(void *);
 void            register_sleep(void *);
 void            setup_dummy_processes(void);

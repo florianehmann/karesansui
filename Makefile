@@ -40,3 +40,30 @@ qemu-gdb: build/kare.elf
 
 gdb: build/kare.elf
 	riscv64-elf-gdb -x gdbinit $<
+
+test: LOG = build/smoke_test.log
+test: TIMEOUT = 5
+test: build/kare.elf
+	@timeout $(TIMEOUT) $(QEMU) $(QEMUOPTS) > $(LOG) 2>$(LOG).err ; \
+	status=$$?; \
+	if [ "$$status" -ne 124 ]; then \
+		echo "Emulator didn't run until timeout:"; \
+		cat $(LOG); echo; cat $(LOG).err; echo; \
+		exit 1; \
+	fi; \
+	a=$$(grep -o A $(LOG) | wc -l); \
+	b=$$(grep -o B $(LOG) | wc -l); \
+	tick=$$(grep -o '\.' $(LOG) | wc -l); \
+	: "each process runs at least twice"; \
+	if [ "$$a" -le 2 ] || [ "$$b" -le 2 ]; then \
+		echo "Processes didn't run right"; \
+		cat $(LOG); echo; cat $(LOG).err; echo; \
+		exit 1; \
+	fi; \
+	if [ "$$tick" -eq 0 ]; then \
+		echo "Captured no timer ticks"; \
+		cat $(LOG); echo; cat $(LOG).err; echo; \
+		exit 1; \
+	fi; \
+	echo "Success: Doesn't immediately catch fire."
+.PHONY: test

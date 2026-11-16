@@ -33,7 +33,7 @@ QEMUOPTS += -m 128M -smp 1 -nographic
 # QEMUOPTS += -d int
 
 qemu: build/kare.elf
-	$(QEMU) $(QEMUOPTS)
+	@$(QEMU) $(QEMUOPTS)
 
 qemu-gdb: build/kare.elf
 	$(QEMU) $(QEMUOPTS) -S -s
@@ -44,7 +44,7 @@ gdb: build/kare.elf
 test: LOG = build/smoke_test.log
 test: TIMEOUT = 5
 test: build/kare.elf
-	@timeout $(TIMEOUT) $(QEMU) $(QEMUOPTS) > $(LOG) 2>$(LOG).err ; \
+	@timeout --foreground $(TIMEOUT) $(QEMU) $(QEMUOPTS) > $(LOG) 2>$(LOG).err ; \
 	status=$$?; \
 	if [ "$$status" -ne 124 ]; then \
 		echo "Emulator didn't run until timeout:"; \

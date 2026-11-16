@@ -88,7 +88,7 @@ trap_entry:
 .Ltrap_handler_body:
     STORE_CONTEXT
 
-    call trap_handler
+    call    trap_handler
     li      t0, MSTATUS_MPP_M
     beq     a0, t0, .Ltrap_handler_exit_to_M
 

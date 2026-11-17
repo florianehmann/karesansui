@@ -102,11 +102,31 @@ r_mcause(void)
     return x;
 }
 
+// --- pmpaddr, Physical Memory Protection Address ---
+
+static inline void
+w_pmpaddr0(uint32_t x)
+{
+    asm volatile("csrw pmpaddr0, %0" : : "r"(x));
+}
+
+// --- pmpcfg, Physical Memory Protection Configuration ---
+
+static inline void
+w_pmpcfg0(uint8_t x)
+{
+    asm volatile("csrw pmpcfg0, %0" : : "r"(x));
+}
+
+// --- ecall ---
+
 static inline void
 ecall(void)
 {
     asm volatile("ecall" ::: "memory");
 }
+
+// --- interrupts ---
 
 static inline int
 interrupts_enabled(void)

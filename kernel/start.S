@@ -58,6 +58,7 @@ _start:
     addi    t0, t0, 4
     j       1b
 2:
+    call    start
     call    set_up_handler
     call    main
 

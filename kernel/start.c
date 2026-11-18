@@ -1,7 +1,7 @@
 #include "start.h"
 #include "riscv.h"
 
-#define ADDR_TOP (1ull << 32) - 1
+#define ADDR_TOP ((1ull << 32) - 1)
 
 void
 start(void)

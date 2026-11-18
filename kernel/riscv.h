@@ -1,6 +1,7 @@
 #pragma once
 
 #define MSTATUS_MIE         (1 << 3)
+#define MSTATUS_MPIE        (1 << 7)
 #define MSTATUS_MPP_MASK    (3 << 11)
 #define MSTATUS_MPP_M       (3 << 11)
 #define MSTATUS_MPP_S       (1 << 11)

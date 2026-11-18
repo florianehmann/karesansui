@@ -74,6 +74,8 @@ setup_dummy_processes(void)
     dummy_b_proc->state = RUNNABLE;
     dummy_b_proc->context.ra = (uint32_t) &dummy_b;
     dummy_b_proc->context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
+
+    // NEXT: TODO set up dummy c that is entered through the forkret path
 }
 
 static void
@@ -191,6 +193,13 @@ register_sleep(void *channel)
     ASSERT(channel != 0);
     struct proc *p = get_active_process();
     p->sleep_channel = channel;
+}
+
+// fork child's first scheduling by scheduler swtches to forkret
+void
+forkret(void)
+{
+    prepare_return();
 }
 
 void

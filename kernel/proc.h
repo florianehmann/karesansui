@@ -86,5 +86,5 @@ void            yield(void);
 void            sleep(void);
 void            wakeup(void *);
 void            register_sleep(void *);
-// NEXT: forkret
+void            forkret(void);
 void            setup_dummy_processes(void);

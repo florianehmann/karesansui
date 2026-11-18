@@ -54,3 +54,17 @@ trap_handler(void)
     uint32_t return_mode = r_mstatus() & MSTATUS_MPP_MASK;
     return return_mode;
 }
+
+// set up register to prepare return to user mode
+void
+prepare_return(void)
+{
+    // TODO turn off interrupts and switch to a U-mode trap handler
+
+    // set privilege mode to user
+    uint32_t mstatus = r_mstatus();
+    mstatus &= ~MSTATUS_MPP_MASK; // clear MPP (to 0 for user mode)
+    mstatus |= MSTATUS_MPP_U; // unnecessary but clear (compiler will optimize anyway)
+    mstatus |= MSTATUS_MPIE; // enable interrupts after return
+    w_mstatus(mstatus);
+}

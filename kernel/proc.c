@@ -5,7 +5,7 @@
 #include "trap.h"
 #include "uart.h"
 
-#define NTASK               2       // fixed for now
+#define NTASK               3       // fixed for now
 #define PROC_STACK_SIZE     1024
 
 struct hart hart_state;
@@ -16,6 +16,7 @@ struct proc procs[NTASK];
 
 static void dummy_a(void);
 static void dummy_b(void);
+static void dummy_c(void);
 
 struct proc *
 get_active_process(void)
@@ -75,7 +76,13 @@ setup_dummy_processes(void)
     dummy_b_proc->context.ra = (uint32_t) &dummy_b;
     dummy_b_proc->context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
 
-    // NEXT: TODO set up dummy c that is entered through the forkret path
+    struct proc *dummy_c_proc = allocproc();
+    if (dummy_c_proc == 0)
+        panic("Failed to allocate process C");
+    dummy_c_proc->state = RUNNABLE;
+    dummy_c_proc->trapframe.user_pc = (uint32_t) &dummy_c;
+    dummy_c_proc->context.ra = (uint32_t) &forkret;
+    dummy_c_proc->context.sp = (uint32_t) &stacks[2] + PROC_STACK_SIZE;
 }
 
 static void
@@ -109,6 +116,16 @@ dummy_b(void)
             register_sleep((void *) &tick_counter);
             sleep();
         }
+    }
+}
+
+static void
+dummy_c(void)
+{
+    while (1) {
+        putc('C');
+        // register_sleep((void *) &tick_counter);
+        // sleep();
     }
 }
 
@@ -199,7 +216,10 @@ register_sleep(void *channel)
 void
 forkret(void)
 {
+    struct proc *p = get_active_process();
     prepare_return();
+    w_mepc(p->trapframe.user_pc);
+    asm volatile("mret");
 }
 
 void

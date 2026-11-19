@@ -16,7 +16,7 @@ trap_handler(void)
         switch (exception_code) {
             case CAUSE_ILLEGAL_INSTR:
                 // exit virt machine for now
-                *((volatile uint16_t *) 0x00100000) = 0x5555;
+                *((volatile uint16_t *) 0x00100000) = 0x3333;
                 for (;;) {}
                 break;
             case CAUSE_ECALL_FROM_M:

@@ -23,10 +23,11 @@ struct context {
 void    swtch(struct context *, struct context *);
 
 struct trapframe {
-	// I'm not sure why I need this yet.
-	// might leave it out and see where it becomes a problem
-	uint32_t kernel_trap;
+    uint32_t kernel_satp;   // unused for now
+    uint32_t kernel_sp;     // top of processe's kernel stack
+	uint32_t kernel_trap;   // unused for now
 	uint32_t user_pc;
+    uint32_t kernel_tp;
 	uint32_t ra;
 	uint32_t sp;
 	uint32_t gp;
@@ -71,12 +72,13 @@ extern struct hart hart_state;
 enum procstate { UNUSED, USED, RUNNABLE, RUNNING, SLEEPING };
 
 struct proc {
-	int pid;
-    enum procstate state;
-	struct trapframe trapframe;
-	struct context context;
-    void *sleep_channel;
-	char name[16];
+	int                 pid;
+    uint32_t            kstack;         // top of kernel stack
+    enum procstate      state;
+	struct trapframe    trapframe;
+	struct context      context;
+    void                *sleep_channel;
+	char                name[16];
 };
 
 struct proc*    get_active_process(void);

@@ -55,16 +55,26 @@ trap_handler(void)
     return return_mode;
 }
 
-// set up register to prepare return to user mode
+// set up trapframe and register to prepare return to user mode
 void
 prepare_return(void)
 {
+    struct proc *p = get_active_process();
+
     // TODO turn off interrupts and switch to a U-mode trap handler
+
+    // prepare trapframe for handling in kernel
+    p->trapframe.kernel_sp = p->kstack;     // clear the kernel stack
+    p->trapframe.kernel_tp = r_mhartid();
 
     // set privilege mode to user
     uint32_t mstatus = r_mstatus();
-    mstatus &= ~MSTATUS_MPP_MASK; // clear MPP (to 0 for user mode)
-    mstatus |= MSTATUS_MPP_U; // unnecessary but clear (compiler will optimize anyway)
-    mstatus |= MSTATUS_MPIE; // enable interrupts after return
+    mstatus &= ~MSTATUS_MPP_MASK;   // clear MPP (to 0 for user mode)
+    mstatus |= MSTATUS_MPP_U;       // unnecessary but clear
+                                    // (compiler will optimize anyway)
+    mstatus |= MSTATUS_MPIE;        // enable interrupts after return
     w_mstatus(mstatus);
+
+    // NEXT: set mepc from user_pc in trapframe
+    // and set mscratch = &p->trapframe
 }

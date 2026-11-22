@@ -38,23 +38,28 @@ static struct proc *
 allocproc(void)
 {
     struct proc *p;
-    for (p = procs; p < &procs[NTASK]; p++) {
+    uint32_t slot = 0;
+    for (slot = 0; slot < NTASK; slot++) {
+        p = &procs[slot];
         if (p->state == UNUSED) {
             break;
         }
     }
 
     // no free slot found
-    if (p >= &procs[NTASK]) {
+    if (slot == NTASK) {
         return 0;
     }
 
     p->pid = allocpid();
     p->state = USED;
     p->sleep_channel = 0;
+    // add size because stack grows down
+    p->kstack = (uint32_t) &stacks[slot] + PROC_STACK_SIZE;
 
-    // Set up context to start the process
+    // set up context to start the process
     memset(&p->context, 0, sizeof(p->context));
+    p->context.sp = p->kstack;
 
     return p;
 }
@@ -67,14 +72,12 @@ setup_dummy_processes(void)
         panic("Failed to allocate process A");
     dummy_a_proc->state = RUNNABLE;
     dummy_a_proc->context.ra = (uint32_t) &dummy_a;
-    dummy_a_proc->context.sp = (uint32_t) &stacks[0] + PROC_STACK_SIZE;
 
     struct proc *dummy_b_proc = allocproc();
     if (dummy_b_proc == 0)
         panic("Failed to allocate process B");
     dummy_b_proc->state = RUNNABLE;
     dummy_b_proc->context.ra = (uint32_t) &dummy_b;
-    dummy_b_proc->context.sp = (uint32_t) &stacks[1] + PROC_STACK_SIZE;
 
     struct proc *dummy_c_proc = allocproc();
     if (dummy_c_proc == 0)
@@ -82,7 +85,6 @@ setup_dummy_processes(void)
     dummy_c_proc->state = RUNNABLE;
     dummy_c_proc->trapframe.user_pc = (uint32_t) &dummy_c;
     dummy_c_proc->context.ra = (uint32_t) &forkret;
-    dummy_c_proc->context.sp = (uint32_t) &stacks[2] + PROC_STACK_SIZE;
 }
 
 static void
@@ -123,7 +125,7 @@ static void
 dummy_c(void)
 {
     while (1) {
-        putc('C');
+        // putc('C');
         // register_sleep((void *) &tick_counter);
         // sleep();
     }

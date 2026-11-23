@@ -220,7 +220,6 @@ forkret(void)
 {
     struct proc *p = get_active_process();
     prepare_return();
-    w_mepc(p->trapframe.user_pc);
     asm volatile("mret");
 }
 

@@ -77,7 +77,23 @@ w_mstatus(uint32_t x)
     asm volatile("csrw mstatus, %0" : : "r"(x));
 }
 
-// --- mepc ---
+// --- mscratch, Machine Scratch Register ---
+
+static inline uint32_t
+r_mscratch(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mscratch" : "=r"(x));
+    return x;
+}
+
+static inline void
+w_mscratch(uint32_t x)
+{
+    asm volatile("csrw mscratch, %0" : : "r"(x));
+}
+
+// --- mepc, Machine Exception Program Counter ---
 
 static inline uint32_t
 r_mepc(void)

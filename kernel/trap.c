@@ -75,6 +75,7 @@ prepare_return(void)
     mstatus |= MSTATUS_MPIE;        // enable interrupts after return
     w_mstatus(mstatus);
 
-    // NEXT: set mepc from user_pc in trapframe
-    // and set mscratch = &p->trapframe
+    // prepare registers for entry in trap handler
+    w_mepc(p->trapframe.user_pc);
+    w_mscratch((uint32_t) &p->trapframe);
 }

@@ -1,3 +1,4 @@
+#include "offsets.h"
 #include "riscv.h"
 
 .macro STORE_CONTEXT

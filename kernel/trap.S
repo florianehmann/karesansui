@@ -41,38 +41,91 @@
     addi    sp, sp, 64
 .endm
 
+.macro SAVE_USER_REGS base
+    sw      ra, TF_RA(\base)
+    sw      gp, TF_GP(\base)
+    sw      tp, TF_TP(\base)
+    sw      t0, TF_T0(\base)
+    sw      t1, TF_T1(\base)
+    sw      t2, TF_T2(\base)
+    sw      s0, TF_S0(\base)
+    sw      s1, TF_S1(\base)
+    sw      a0, TF_A0(\base)
+    sw      a1, TF_A1(\base)
+    sw      a2, TF_A2(\base)
+    sw      a3, TF_A3(\base)
+    sw      a4, TF_A4(\base)
+    sw      a5, TF_A5(\base)
+    sw      a6, TF_A6(\base)
+    sw      a7, TF_A7(\base)
+    sw      s2, TF_S2(\base)
+    sw      s3, TF_S3(\base)
+    sw      s4, TF_S4(\base)
+    sw      s5, TF_S5(\base)
+    sw      s6, TF_S6(\base)
+    sw      s7, TF_S7(\base)
+    sw      s8, TF_S8(\base)
+    sw      s9, TF_S9(\base)
+    sw      s10, TF_S10(\base)
+    sw      s11, TF_S11(\base)
+    sw      t3, TF_T3(\base)
+    sw      t4, TF_T4(\base)
+    sw      t5, TF_T5(\base)
+    sw      t6, TF_T6(\base)
+.endm
+
 # align to 4 bytes because low two bits of mtvec are the mode field
 .balign 4
 .globl trap_entry
 trap_entry:
     # sp can be set to arbitrary value by user mode code
     # can't be trusted here
-    # we use the kernel stack with pointer parked in mscratch
-    # atomically swap sp and mscratch
+    # mscratch is zero if trap came from M mode and a pointer to a
+    # process trapframe if it came from U mode
     csrrw   sp, mscratch, sp
 
-    # non-zero value was stored in mscratch before the swap with sp
-    # was kernel stack pointer that is now in sp -> continue
-    bnez    sp, .Ltrap_handler_body
+    # user path
+    bnez    sp, .Ltrap_handler_body_user
 
     # zero has been in mscratch -> trap came from kernel
     # sp was already for kernel stack -> swap back
     csrrw   sp, mscratch, sp
 
-.Ltrap_handler_body:
+.Ltrap_handler_body_kernel:
+    # mscratch now holds zero since the trap came from M mode
+
     STORE_CONTEXT
 
-    # mscratch now holds zero if the trap came from M mode
-    # and the user sp if it came from a process in U mode
-
     call    trap_handler
-    li      t0, MSTATUS_MPP_M
-    beq     a0, t0, .Ltrap_handler_exit_to_M
+    j       .Ltrap_handler_exit_to_M
+
+.Ltrap_handler_body_user:
+    # sp holds pointer to process trapframe
+    # mscratch holds user sp
+
+    SAVE_USER_REGS sp
+
+    # store user sp
+    mv      t0, sp
+    csrrw   sp, mscratch, sp
+    sw      sp, TF_SP(t0)
+
+    # set mscratch to zero to follow convention for kernel code
+    csrw    mscratch, zero
+
+    # TODO store user pc
+    # TODO switch to kernel stack
+
+    # trapframe is now up to date and mscratch is zero
+    # as it should be in kernel code
+
+    # TODO call trap handler
+    # TODO return through userret
 
 .Ltrap_handler_exit_to_S_or_U:
     RESTORE_CONTEXT
 
-    # restore unprivileged sp and keep kernel sp in mscratch
+    # restore unprivileged sp and trapframe pointer in mscratch
     csrrw   sp, mscratch, sp
 
     mret

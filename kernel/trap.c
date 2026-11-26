@@ -55,6 +55,26 @@ trap_handler(void)
     return return_mode;
 }
 
+void
+user_trap_handler(void)
+{
+    ASSERT(!interrupts_enabled());
+    uint32_t mcause = r_mcause();
+    uint32_t interrupt = mcause >> 31;
+    uint32_t exception_code = mcause & 0x7fffffff;
+    if (!interrupt) {
+        switch (exception_code) {
+            case CAUSE_ILLEGAL_INSTR:
+                panic("Illegal instruction");
+                break;
+            default:
+                panic("Unhandled exception");
+        }
+    } else {
+        // TODO call device interrupt handler
+    }
+}
+
 // set up trapframe and register to prepare return to user mode
 void
 prepare_return(void)
@@ -78,4 +98,19 @@ prepare_return(void)
     // prepare registers for entry in trap handler
     w_mepc(p->trapframe.user_pc);
     w_mscratch((uint32_t) &p->trapframe);
+}
+
+enum interrupting_device
+handle_device_interrupt(void)
+{
+    uint32_t mcause = r_mcause();
+    ASSERT((mcause >> 31) > 0);  // must be an interrupt
+    uint32_t exception_code = mcause & 0x7fffffff;
+
+    if (exception_code == CAUSE_TIMER) {
+        // NEXT: TODO handler timer interrupt
+        return INT_DEV_TIMER;
+    } else {
+        return INT_DEV_UNKNOWN;
+    }
 }

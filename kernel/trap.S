@@ -105,16 +105,20 @@ trap_entry:
 
     SAVE_USER_REGS sp
 
-    # store user sp
-    mv      t0, sp
+    # store user sp, put trapframe pointer in s0
+    mv      s0, sp
     csrrw   sp, mscratch, sp
-    sw      sp, TF_SP(t0)
+    sw      sp, TF_SP(s0)
 
     # set mscratch to zero to follow convention for kernel code
     csrw    mscratch, zero
 
-    # TODO store user pc
-    # TODO switch to kernel stack
+    # store user pc
+    csrr    t0, mepc
+    sw      t0, TF_USER_PC(s0)
+
+    # switch to kernel stack
+    lw      sp, TF_KERNEL_SP(s0)
 
     # trapframe is now up to date and mscratch is zero
     # as it should be in kernel code

@@ -123,7 +123,7 @@ trap_entry:
     # trapframe is now up to date and mscratch is zero
     # as it should be in kernel code
 
-    # TODO call trap handler
+    call    user_trap_handler
     # TODO return through userret
 
 .Ltrap_handler_exit_to_S_or_U:

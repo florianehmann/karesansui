@@ -11,37 +11,26 @@ trap_handler(void)
     ASSERT(!interrupts_enabled());
     uint32_t mcause = r_mcause();
     uint32_t interrupt = mcause >> 31;
-    uint32_t exception_code = mcause & 0x7fffffff;
+    uint32_t exception_code = mcause & MCAUSE_EXC_CODE_MASK;
     if (!interrupt) {
         switch (exception_code) {
             case CAUSE_ILLEGAL_INSTR:
-                // exit virt machine for now
-                *((volatile uint16_t *) 0x00100000) = 0x3333;
-                for (;;) {}
+                panic("Illegal instruction");
                 break;
             case CAUSE_ECALL_FROM_M:
                 break;
             default: break;
         }
     } else {
-        switch (exception_code) {
-            case CAUSE_TIMER: {
-                // TODO robust write of mtimecmp
-                MTIMECMP(0) = r_mtime() + 10000000;
-                putc('.');
-                uint32_t mstatus = r_mstatus();
-                uint32_t mepc = r_mepc();
-                tick_counter++;
-                wakeup((void *) &tick_counter);
-                if (hart_state.proc != 0) {
-                    yield();
-                }
-                w_mstatus(mstatus);
-                w_mepc(mepc);
-                break;
-            }
-            default: break;
+        handle_device_interrupt();
+
+        uint32_t mstatus = r_mstatus();
+        uint32_t mepc = r_mepc();
+        if (hart_state.proc != 0) {
+            yield();
         }
+        w_mstatus(mstatus);
+        w_mepc(mepc);
     }
 
     // advance mepc to point to instruction after trap origin
@@ -61,7 +50,8 @@ user_trap_handler(void)
     ASSERT(!interrupts_enabled());
     uint32_t mcause = r_mcause();
     uint32_t interrupt = mcause >> 31;
-    uint32_t exception_code = mcause & 0x7fffffff;
+    uint32_t exception_code = mcause & MCAUSE_EXC_CODE_MASK;
+    enum interrupting_device interrupting_device = INT_DEV_UNKNOWN;
     if (!interrupt) {
         switch (exception_code) {
             case CAUSE_ILLEGAL_INSTR:
@@ -71,8 +61,15 @@ user_trap_handler(void)
                 panic("Unhandled exception");
         }
     } else {
-        // TODO call device interrupt handler
+        interrupting_device = handle_device_interrupt();
+        if (interrupting_device == INT_DEV_UNKNOWN)
+            panic("Unknown device interrupting");
     }
+
+    if (interrupting_device == INT_DEV_TIMER)
+        yield();
+
+    prepare_return();
 }
 
 // set up trapframe and register to prepare return to user mode
@@ -105,12 +102,23 @@ handle_device_interrupt(void)
 {
     uint32_t mcause = r_mcause();
     ASSERT((mcause >> 31) > 0);  // must be an interrupt
-    uint32_t exception_code = mcause & 0x7fffffff;
+    uint32_t exception_code = mcause & MCAUSE_EXC_CODE_MASK;
 
     if (exception_code == CAUSE_TIMER) {
-        // NEXT: TODO handler timer interrupt
+        handle_timer_interrupt();
         return INT_DEV_TIMER;
     } else {
         return INT_DEV_UNKNOWN;
     }
+}
+
+void
+handle_timer_interrupt(void)
+{
+    putc('.');
+    tick_counter++;
+    wakeup((void *) &tick_counter);
+    // TODO robust write of mtimecmp
+    // TODO find better place for timer constant
+    MTIMECMP(0) = r_mtime() + 10000000;
 }

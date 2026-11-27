@@ -1,23 +1,25 @@
 #pragma once
 
-#define MSTATUS_MIE         (1 << 3)
-#define MSTATUS_MPIE        (1 << 7)
-#define MSTATUS_MPP_MASK    (3 << 11)
-#define MSTATUS_MPP_M       (3 << 11)
-#define MSTATUS_MPP_S       (1 << 11)
-#define MSTATUS_MPP_U       (0 << 11)
+#define MSTATUS_MIE             (1 << 3)
+#define MSTATUS_MPIE            (1 << 7)
+#define MSTATUS_MPP_MASK        (3 << 11)
+#define MSTATUS_MPP_M           (3 << 11)
+#define MSTATUS_MPP_S           (1 << 11)
+#define MSTATUS_MPP_U           (0 << 11)
 
-#define MIE_MTIE            (1 << 7)
+#define MCAUSE_EXC_CODE_MASK    0x7fffffffUL
 
-#define CAUSE_ILLEGAL_INSTR 2
-#define CAUSE_TIMER         7
-#define CAUSE_ECALL_FROM_M  11
+#define MIE_MTIE                (1 << 7)
+
+#define CAUSE_ILLEGAL_INSTR     2
+#define CAUSE_TIMER             7
+#define CAUSE_ECALL_FROM_M      11
 
 // TODO: find better place for it
-#define CLINT               0x02000000UL
-#define MTIME_L             (*(volatile uint32_t *) (CLINT + 0xbff8))
-#define MTIME_H             (*(volatile uint32_t *) (CLINT + 0xbff8 + 4))
-#define MTIMECMP(h)         (*(volatile uint64_t *) (CLINT + 0x4000 + 8*(h)))
+#define CLINT                   0x02000000UL
+#define MTIME_L                 (*(volatile uint32_t *) (CLINT + 0xbff8))
+#define MTIME_H                 (*(volatile uint32_t *) (CLINT + 0xbff8 + 4))
+#define MTIMECMP(h)             (*(volatile uint64_t *) (CLINT + 0x4000 + 8*(h)))
 
 #ifndef __ASSEMBLER__
 

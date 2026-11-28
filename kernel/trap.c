@@ -58,7 +58,7 @@ user_trap_handler(void)
                 panic("Illegal instruction");
                 break;
             default:
-                panic("Unhandled exception");
+                panic("Unhandled exception in user trap handler");
         }
     } else {
         interrupting_device = handle_device_interrupt();

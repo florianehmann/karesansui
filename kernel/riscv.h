@@ -121,6 +121,16 @@ r_mcause(void)
     return x;
 }
 
+// --- mtval, Machine Trap Value ---
+
+static inline uint32_t
+r_mtval(void)
+{
+    uint32_t x;
+    asm volatile("csrr %0, mtval" : "=r"(x));
+    return x;
+}
+
 // --- pmpaddr, Physical Memory Protection Address ---
 
 static inline void

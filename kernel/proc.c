@@ -125,6 +125,7 @@ static void
 dummy_c(void)
 {
     while (1) {
+        putc('C');
         // putc('C');
         // register_sleep((void *) &tick_counter);
         // sleep();

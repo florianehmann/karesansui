@@ -33,6 +33,15 @@ void
 panic(const char *msg)
 {
     w_mstatus(r_mstatus() & ~MSTATUS_MIE);
+    disable_interrupts();
+    putc('\n');
+    puts("mcause = 0x");
+    printint(r_mcause(), 16, 0);
+    puts(", mepc = 0x");
+    printint(r_mepc(), 16, 0);
+    puts(", mtval = 0x");
+    printint(r_mtval(), 16, 0);
+    puts("\n");
     puts("panic: ");
     puts(msg);
     putc('\n');

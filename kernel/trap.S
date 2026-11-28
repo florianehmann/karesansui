@@ -74,6 +74,39 @@
     sw      t6, TF_T6(\base)
 .endm
 
+.macro RESTORE_USER_REGS base
+    lw      ra, TF_RA(\base)
+    lw      gp, TF_GP(\base)
+    lw      tp, TF_TP(\base)
+    lw      t0, TF_T0(\base)
+    lw      t1, TF_T1(\base)
+    lw      t2, TF_T2(\base)
+    lw      s0, TF_S0(\base)
+    lw      s1, TF_S1(\base)
+    lw      a0, TF_A0(\base)
+    lw      a1, TF_A1(\base)
+    lw      a2, TF_A2(\base)
+    lw      a3, TF_A3(\base)
+    lw      a4, TF_A4(\base)
+    lw      a5, TF_A5(\base)
+    lw      a6, TF_A6(\base)
+    lw      a7, TF_A7(\base)
+    lw      s2, TF_S2(\base)
+    lw      s3, TF_S3(\base)
+    lw      s4, TF_S4(\base)
+    lw      s5, TF_S5(\base)
+    lw      s6, TF_S6(\base)
+    lw      s7, TF_S7(\base)
+    lw      s8, TF_S8(\base)
+    lw      s9, TF_S9(\base)
+    lw      s10, TF_S10(\base)
+    lw      s11, TF_S11(\base)
+    lw      t3, TF_T3(\base)
+    lw      t4, TF_T4(\base)
+    lw      t5, TF_T5(\base)
+    lw      t6, TF_T6(\base)
+.endm
+
 # align to 4 bytes because low two bits of mtvec are the mode field
 .balign 4
 .globl trap_entry
@@ -93,11 +126,10 @@ trap_entry:
 
 .Ltrap_handler_body_kernel:
     # mscratch now holds zero since the trap came from M mode
-
     STORE_CONTEXT
-
     call    trap_handler
-    j       .Ltrap_handler_exit_to_M
+    RESTORE_CONTEXT
+    mret
 
 .Ltrap_handler_body_user:
     # sp holds pointer to process trapframe
@@ -124,18 +156,10 @@ trap_entry:
     # as it should be in kernel code
 
     call    user_trap_handler
-    # TODO return through userret
 
-.Ltrap_handler_exit_to_S_or_U:
-    RESTORE_CONTEXT
-
-    # restore unprivileged sp and trapframe pointer in mscratch
-    csrrw   sp, mscratch, sp
-
-    mret
-
-.Ltrap_handler_exit_to_M:
-    RESTORE_CONTEXT
-
+    # prepare_return has placed trapframe pointer back in mscratch
+    csrr    sp, mscratch
+    RESTORE_USER_REGS sp
+    lw      sp, TF_SP(sp)
     mret
 

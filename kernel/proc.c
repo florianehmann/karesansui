@@ -11,6 +11,7 @@
 struct hart hart_state;
 
 static uint8_t stacks[NTASK][PROC_STACK_SIZE] __attribute__((aligned(16)));
+static uint8_t user_stacks[NTASK][PROC_STACK_SIZE] __attribute__((aligned(16)));
 
 struct proc procs[NTASK];
 
@@ -56,6 +57,7 @@ allocproc(void)
     p->sleep_channel = 0;
     // add size because stack grows down
     p->kstack = (uint32_t) &stacks[slot] + PROC_STACK_SIZE;
+    p->trapframe.sp = (uint32_t) &user_stacks[slot] + PROC_STACK_SIZE;
 
     // set up context to start the process
     memset(&p->context, 0, sizeof(p->context));
@@ -219,9 +221,8 @@ register_sleep(void *channel)
 void
 forkret(void)
 {
-    struct proc *p = get_active_process();
     prepare_return();
-    asm volatile("mret");
+    userret();
 }
 
 void

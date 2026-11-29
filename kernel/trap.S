@@ -1,6 +1,8 @@
 #include "offsets.h"
 #include "riscv.h"
 
+.globl userret
+
 .macro STORE_CONTEXT
     addi    sp, sp, -64
     sw      t0, 60(sp)
@@ -157,6 +159,7 @@ trap_entry:
 
     call    user_trap_handler
 
+userret:
     # prepare_return has placed trapframe pointer back in mscratch
     csrr    sp, mscratch
     RESTORE_USER_REGS sp

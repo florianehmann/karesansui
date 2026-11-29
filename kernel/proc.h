@@ -20,8 +20,6 @@ struct context {
 	uint32_t s11;
 };
 
-void    swtch(struct context *, struct context *);
-
 struct trapframe {
     uint32_t kernel_satp;   // unused for now
     uint32_t kernel_sp;     // top of processe's kernel stack
@@ -81,6 +79,8 @@ struct proc {
 	char                name[16];
 };
 
+void            swtch(struct context *, struct context *);
+void            userret(void) __attribute__((noreturn));
 struct proc*    get_active_process(void);
 void            scheduler(void) __attribute__((noreturn));
 void            switch_to_scheduler(void);

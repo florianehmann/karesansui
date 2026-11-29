@@ -76,9 +76,9 @@ user_trap_handler(void)
 void
 prepare_return(void)
 {
-    struct proc *p = get_active_process();
+    ASSERT(!interrupts_enabled());
 
-    // TODO turn off interrupts and switch to a U-mode trap handler
+    struct proc *p = get_active_process();
 
     // prepare trapframe for handling in kernel
     p->trapframe.kernel_sp = p->kstack;     // clear the kernel stack

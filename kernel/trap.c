@@ -2,6 +2,7 @@
 #include "printk.h"
 #include "proc.h"
 #include "riscv.h"
+#include "syscall.h"
 #include "uart.h"
 
 volatile uint32_t tick_counter = 0;
@@ -54,6 +55,12 @@ user_trap_handler(void)
     enum interrupting_device interrupting_device = INT_DEV_UNKNOWN;
     if (!interrupt) {
         switch (exception_code) {
+            case CAUSE_ECALL_FROM_U:
+                get_active_process()->trapframe.user_pc += 4;
+                enable_interrupts();
+                syscall();
+                disable_interrupts();
+                break;
             case CAUSE_ILLEGAL_INSTR:
                 panic("Illegal instruction");
                 break;

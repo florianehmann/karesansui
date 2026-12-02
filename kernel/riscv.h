@@ -13,6 +13,8 @@
 
 #define CAUSE_ILLEGAL_INSTR     2
 #define CAUSE_TIMER             7
+#define CAUSE_ECALL_FROM_U      8
+#define CAUSE_ECALL_FROM_S      9
 #define CAUSE_ECALL_FROM_M      11
 
 // TODO: find better place for it

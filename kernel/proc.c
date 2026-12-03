@@ -127,6 +127,7 @@ static void
 dummy_c(void)
 {
     while (1) {
+        asm volatile("li a7, 1");
         asm volatile("ecall");
         putc('C');
     }

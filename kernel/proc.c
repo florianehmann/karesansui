@@ -2,6 +2,7 @@
 #include "printk.h"
 #include "riscv.h"
 #include "string.h"
+#include "syscall.h"
 #include "trap.h"
 #include "uart.h"
 
@@ -127,9 +128,12 @@ static void
 dummy_c(void)
 {
     while (1) {
-        asm volatile("li a7, 1");
-        asm volatile("ecall");
-        putc('C');
+        char *msg = "Process C running.\n";
+
+        // syscall for printing message
+        register uint32_t a7 asm("a7") = SYS_PUTS;
+        register uint32_t a0 asm("a0") = (uint32_t) msg;
+        asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
     }
 }
 

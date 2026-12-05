@@ -4,10 +4,30 @@
 #include "uart.h"
 
 static uint32_t
+get_syscall_arg_raw(int n)
+{
+    struct proc *p = get_active_process();
+    switch (n) {
+        case 0: return p->trapframe.a0;
+        case 1: return p->trapframe.a1;
+        case 2: return p->trapframe.a2;
+        case 3: return p->trapframe.a3;
+        case 4: return p->trapframe.a4;
+        case 5: return p->trapframe.a5;
+    }
+
+    panic("Requested invalid argument for syscall");
+    return -1;
+}
+
+static uint32_t
 sys_puts(void)
 {
-    // NEXT: TODO process arguments
-    puts("puts() syscall\n");
+    // TODO handle pointer into process memory appropriately
+    //      once virtual memory is used
+    char *str = (char *) get_syscall_arg_raw(0);
+    puts(str);
+    return 0;
 }
 
 static uint32_t (*syscalls[])(void) = {

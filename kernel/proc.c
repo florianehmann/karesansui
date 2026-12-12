@@ -29,7 +29,7 @@ get_active_process(void)
 static unsigned int
 allocpid(void)
 {
-    static unsigned int next_pid = 1;
+    static unsigned int next_pid = 0;
     return ++next_pid; 
 }
 
@@ -128,12 +128,28 @@ static void
 dummy_c(void)
 {
     while (1) {
+        // registers for syscalls
+        register uint32_t a7 asm("a7");
+        register uint32_t a0 asm("a0");
+
+
+        // syscall for getting pid
+        a0 = -1;
+        a7 = SYS_GETPID;
+        asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
+        uint32_t pid = a0;
+
+        // print message from process
+
         char *msg = "Process C running.\n";
 
         // syscall for printing message
-        register uint32_t a7 asm("a7") = SYS_PUTS;
-        register uint32_t a0 asm("a0") = (uint32_t) msg;
+        a0 = (uint32_t) msg;
+        a7 = SYS_PUTS;
         asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
+
+        // TODO do this without calling kernel function
+        printint(pid, 10, 0);
     }
 }
 

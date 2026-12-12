@@ -30,8 +30,16 @@ sys_puts(void)
     return 0;
 }
 
+static uint32_t
+sys_getpid(void)
+{
+    struct proc *p = get_active_process();
+    return p->pid;
+}
+
 static uint32_t (*syscalls[])(void) = {
     [SYS_PUTS]      = sys_puts,
+    [SYS_GETPID]    = sys_getpid,
 };
 
 void

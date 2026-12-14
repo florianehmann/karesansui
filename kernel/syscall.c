@@ -1,6 +1,7 @@
 #include "syscall.h"
 #include "printk.h"
 #include "proc.h"
+#include "trap.h"
 #include "uart.h"
 
 static uint32_t
@@ -37,9 +38,18 @@ sys_getpid(void)
     return p->pid;
 }
 
+static uint32_t
+sys_sleep(void)
+{
+    register_sleep((void *) &tick_counter);
+    sleep();
+    return 0;
+}
+
 static uint32_t (*syscalls[])(void) = {
     [SYS_PUTS]      = sys_puts,
     [SYS_GETPID]    = sys_getpid,
+    [SYS_SLEEP]     = sys_sleep,
 };
 
 void

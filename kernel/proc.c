@@ -132,24 +132,16 @@ dummy_c(void)
         register uint32_t a7 asm("a7");
         register uint32_t a0 asm("a0");
 
-
-        // syscall for getting pid
-        a0 = -1;
-        a7 = SYS_GETPID;
-        asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
-        uint32_t pid = a0;
-
-        // print message from process
-
-        char *msg = "Process C running.\n";
+        char *msg = "C";
 
         // syscall for printing message
         a0 = (uint32_t) msg;
         a7 = SYS_PUTS;
         asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
 
-        // TODO do this without calling kernel function
-        printint(pid, 10, 0);
+        // sleep until next tick
+        a7 = SYS_SLEEP;
+        asm volatile("ecall" : "+r"(a0) : "r"(a7) : "memory");
     }
 }
 

@@ -7,8 +7,8 @@
 static void
 timer_init(void)
 {
-    MTIMECMP(r_mhartid()) = r_mtime();
-    w_mie(r_mie() | MIE_MTIE);
+    MTIMECMP(get_hart_id()) = r_mtime();
+    w_sie(r_sie() | MIE_MTIE);
 }
 
 int main(void) {

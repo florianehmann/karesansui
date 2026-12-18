@@ -1,5 +1,7 @@
 #pragma once
 
+// TODO rename constants for supervisor mode
+
 #define MSTATUS_MIE             (1 << 3)
 #define MSTATUS_MPIE            (1 << 7)
 #define MSTATUS_MPP_MASK        (3 << 11)
@@ -28,6 +30,7 @@
 #include <stdint.h>
 
 // --- timer reading and writing ---
+// TODO replace with SBI call
 static inline uint64_t
 r_mtime(void)
 {
@@ -40,113 +43,97 @@ r_mtime(void)
     return (((uint64_t) mtime_h) << 32) | mtime_l;
 }
 
-// --- mhartid, Machine Hart ID ---
+// --- Hart ID, kept in tp by convention ---
 static inline uint32_t
-r_mhartid(void)
+get_hart_id(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mhartid" : "=r"(x));
+    asm volatile("mv %0, tp" : "=r"(x));
     return x;
 }
 
-// --- mie, Machine Interrupt Enable Register ---
+// --- sie, Supervisor Interrupt Enable Register ---
 
 static inline uint32_t
-r_mie(void)
+r_sie(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mie" : "=r"(x));
-    return x;
-}
-
-static inline void
-w_mie(uint32_t x)
-{
-    asm volatile("csrw mie, %0" : : "r"(x));
-}
-
-// --- mstatus, Machine Status Register ---
-
-static inline uint32_t
-r_mstatus(void)
-{
-    uint32_t x;
-    asm volatile("csrr %0, mstatus" : "=r"(x));
+    asm volatile("csrr %0, sie" : "=r"(x));
     return x;
 }
 
 static inline void
-w_mstatus(uint32_t x)
+w_sie(uint32_t x)
 {
-    asm volatile("csrw mstatus, %0" : : "r"(x));
+    asm volatile("csrw sie, %0" : : "r"(x));
 }
 
-// --- mscratch, Machine Scratch Register ---
+// --- sstatus, Supervisor Status Register ---
 
 static inline uint32_t
-r_mscratch(void)
+r_sstatus(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mscratch" : "=r"(x));
+    asm volatile("csrr %0, sstatus" : "=r"(x));
     return x;
 }
 
 static inline void
-w_mscratch(uint32_t x)
+w_sstatus(uint32_t x)
 {
-    asm volatile("csrw mscratch, %0" : : "r"(x));
+    asm volatile("csrw sstatus, %0" : : "r"(x));
 }
 
-// --- mepc, Machine Exception Program Counter ---
+// --- sscratch, Supervisor Scratch Register ---
 
 static inline uint32_t
-r_mepc(void)
+r_sscratch(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mepc" : "=r"(x));
+    asm volatile("csrr %0, sscratch" : "=r"(x));
     return x;
 }
 
 static inline void
-w_mepc(uint32_t x)
+w_sscratch(uint32_t x)
 {
-    asm volatile("csrw mepc, %0" : : "r"(x));
+    asm volatile("csrw sscratch, %0" : : "r"(x));
 }
 
-// --- mcause, Machine Cause Register ---
+// --- sepc, Supervisor Exception Program Counter ---
 
 static inline uint32_t
-r_mcause(void)
+r_sepc(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mcause" : "=r"(x));
+    asm volatile("csrr %0, sepc" : "=r"(x));
     return x;
 }
 
-// --- mtval, Machine Trap Value ---
+static inline void
+w_sepc(uint32_t x)
+{
+    asm volatile("csrw sepc, %0" : : "r"(x));
+}
+
+// --- scause, Supervisor Cause Register ---
 
 static inline uint32_t
-r_mtval(void)
+r_scause(void)
 {
     uint32_t x;
-    asm volatile("csrr %0, mtval" : "=r"(x));
+    asm volatile("csrr %0, scause" : "=r"(x));
     return x;
 }
 
-// --- pmpaddr, Physical Memory Protection Address ---
+// --- stval, Supervisor Trap Value ---
 
-static inline void
-w_pmpaddr0(uint32_t x)
+static inline uint32_t
+r_stval(void)
 {
-    asm volatile("csrw pmpaddr0, %0" : : "r"(x));
-}
-
-// --- pmpcfg, Physical Memory Protection Configuration ---
-
-static inline void
-w_pmpcfg0(uint8_t x)
-{
-    asm volatile("csrw pmpcfg0, %0" : : "r"(x));
+    uint32_t x;
+    asm volatile("csrr %0, stval" : "=r"(x));
+    return x;
 }
 
 // --- ecall ---
@@ -162,19 +149,19 @@ ecall(void)
 static inline int
 interrupts_enabled(void)
 {
-    return ((r_mstatus() & MSTATUS_MIE) != 0);
+    return ((r_sstatus() & MSTATUS_MIE) != 0);
 }
 
 static inline void
 enable_interrupts(void)
 {
-    w_mstatus(r_mstatus() | MSTATUS_MIE);
+    w_sstatus(r_sstatus() | MSTATUS_MIE);
 }
 
 static inline void
 disable_interrupts(void)
 {
-    w_mstatus(r_mstatus() & ~MSTATUS_MIE);
+    w_sstatus(r_sstatus() & ~MSTATUS_MIE);
 }
 
 #endif // __ASSEMBLER__

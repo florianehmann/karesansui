@@ -115,19 +115,19 @@
 trap_entry:
     # sp can be set to arbitrary value by user mode code
     # can't be trusted here
-    # mscratch is zero if trap came from M mode and a pointer to a
+    # sscratch is zero if trap came from M mode and a pointer to a
     # process trapframe if it came from U mode
-    csrrw   sp, mscratch, sp
+    csrrw   sp, sscratch, sp
 
     # user path
     bnez    sp, .Ltrap_handler_body_user
 
-    # zero has been in mscratch -> trap came from kernel
+    # zero has been in sscratch -> trap came from kernel
     # sp was already for kernel stack -> swap back
-    csrrw   sp, mscratch, sp
+    csrrw   sp, sscratch, sp
 
 .Ltrap_handler_body_kernel:
-    # mscratch now holds zero since the trap came from M mode
+    # sscratch now holds zero since the trap came from M mode
     STORE_CONTEXT
     call    trap_handler
     RESTORE_CONTEXT
@@ -135,17 +135,17 @@ trap_entry:
 
 .Ltrap_handler_body_user:
     # sp holds pointer to process trapframe
-    # mscratch holds user sp
+    # sscratch holds user sp
 
     SAVE_USER_REGS sp
 
     # store user sp, put trapframe pointer in s0
     mv      s0, sp
-    csrrw   sp, mscratch, sp
+    csrrw   sp, sscratch, sp
     sw      sp, TF_SP(s0)
 
-    # set mscratch to zero to follow convention for kernel code
-    csrw    mscratch, zero
+    # set sscratch to zero to follow convention for kernel code
+    csrw    sscratch, zero
 
     # store user pc
     csrr    t0, mepc
@@ -154,14 +154,14 @@ trap_entry:
     # switch to kernel stack
     lw      sp, TF_KERNEL_SP(s0)
 
-    # trapframe is now up to date and mscratch is zero
+    # trapframe is now up to date and sscratch is zero
     # as it should be in kernel code
 
     call    user_trap_handler
 
 userret:
-    # prepare_return has placed trapframe pointer back in mscratch
-    csrr    sp, mscratch
+    # prepare_return has placed trapframe pointer back in sscratch
+    csrr    sp, sscratch
     RESTORE_USER_REGS sp
     lw      sp, TF_SP(sp)
     mret

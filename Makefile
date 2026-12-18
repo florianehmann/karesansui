@@ -28,7 +28,7 @@ build/%.S.o: kernel/%.S
 clean:
 	rm -rf build
 
-QEMUOPTS = -machine virt -bios none -kernel build/kare.elf
+QEMUOPTS = -machine virt -bios default -kernel build/kare.elf
 QEMUOPTS += -m 128M -smp 1 -nographic
 # QEMUOPTS += -d int
 

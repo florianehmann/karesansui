@@ -1,11 +1,12 @@
 .section .text.init
     .globl  _start
 _start:
+    mv      tp, a0                      # get hart ID from SBI in a0
     la      sp, __stack_top
 
-    # by convention keep 0 in mscratch while kernel code runs
+    # by convention keep 0 in sscratch while kernel code runs
     # signaling sp is trustworthy kernel stack pointer
-    csrw    mscratch, zero
+    csrw    sscratch, zero
 
     la      t0, __bss_start
     la      t1, __bss_end
@@ -15,7 +16,6 @@ _start:
     addi    t0, t0, 4
     j       1b
 2:
-    call    start
     call    set_up_handler
     call    main
 
@@ -23,6 +23,6 @@ _start:
 
 set_up_handler:
     la      t0, trap_entry              # address of trap handler
-    csrw    mtvec, t0                   # writes t0 into CSR mtvec
+    csrw    stvec, t0                   # writes t0 into CSR mtvec
     ret
 

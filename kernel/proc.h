@@ -70,7 +70,7 @@ extern struct hart hart_state;
 enum procstate { UNUSED, USED, RUNNABLE, RUNNING, SLEEPING };
 
 struct proc {
-	int                 pid;
+	uint32_t            pid;
     uint32_t            kstack;         // top of kernel stack
     enum procstate      state;
 	struct trapframe    trapframe;

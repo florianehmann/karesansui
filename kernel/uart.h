@@ -1,7 +1,7 @@
 #pragma once
 #include <stdint.h>
 
-void        putc(char);
-char        getc(void);
-void        puts(const char *);
+void        uart_putc(char);
+char        uart_getc(void);
+void        uart_puts(const char *);
 

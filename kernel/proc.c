@@ -99,7 +99,7 @@ dummy_a(void)
     while (1) {
         current_time = r_mtime();
         if (current_time - last_print > 1000000) {
-            putc('A');
+            uart_putc('A');
             last_print = current_time;
             register_sleep((void *) &tick_counter);
             sleep();
@@ -116,7 +116,7 @@ dummy_b(void)
     while (1) {
         current_time = r_mtime();
         if (current_time - last_print > 1000000) {
-            putc('B');
+            uart_putc('B');
             last_print = current_time;
             register_sleep((void *) &tick_counter);
             sleep();
@@ -132,7 +132,7 @@ dummy_c(void)
         register uint32_t a7 asm("a7");
         register uint32_t a0 asm("a0");
 
-        char *msg = "C";
+        const char *msg = "C";
 
         // syscall for printing message
         a0 = (uint32_t) msg;
@@ -190,7 +190,7 @@ yield(void)
 }
 
 void
-sleep()
+sleep(void)
 {
     // TODO: only turn interrupts back on when they were on previously
     //       xv6 handles this with its intena
@@ -237,7 +237,7 @@ forkret(void)
 }
 
 void
-switch_to_scheduler()
+switch_to_scheduler(void)
 {
     ASSERT(!interrupts_enabled());
     struct proc *p = get_active_process();

@@ -12,13 +12,11 @@ trap_handler(void)
     ASSERT(!interrupts_enabled());
     uint32_t scause = r_scause();
     uint32_t interrupt = scause >> 31;
-    uint32_t exception_code = scause & MCAUSE_EXC_CODE_MASK;
+    uint32_t exception_code = scause & SCAUSE_EXC_CODE_MASK;
     if (!interrupt) {
         switch (exception_code) {
             case CAUSE_ILLEGAL_INSTR:
                 panic("Illegal instruction");
-                break;
-            case CAUSE_ECALL_FROM_M:
                 break;
             default: break;
         }
@@ -41,7 +39,7 @@ trap_handler(void)
     
     // read which mode we return to. for now just pass this back to assembly to
     // determine correct handler exit leg
-    uint32_t return_mode = r_sstatus() & MSTATUS_MPP_MASK;
+    uint32_t return_mode = r_sstatus() & SSTATUS_SPP;
     return return_mode;
 }
 
@@ -51,7 +49,7 @@ user_trap_handler(void)
     ASSERT(!interrupts_enabled());
     uint32_t scause = r_scause();
     uint32_t interrupt = scause >> 31;
-    uint32_t exception_code = scause & MCAUSE_EXC_CODE_MASK;
+    uint32_t exception_code = scause & SCAUSE_EXC_CODE_MASK;
     enum interrupting_device interrupting_device = INT_DEV_UNKNOWN;
     if (!interrupt) {
         switch (exception_code) {
@@ -93,10 +91,8 @@ prepare_return(void)
 
     // set privilege mode to user
     uint32_t sstatus = r_sstatus();
-    sstatus &= ~MSTATUS_MPP_MASK;   // clear MPP (to 0 for user mode)
-    sstatus |= MSTATUS_MPP_U;       // unnecessary but clear
-                                    // (compiler will optimize anyway)
-    sstatus |= MSTATUS_MPIE;        // enable interrupts after return
+    sstatus &= ~SSTATUS_SPP;        // clear SPP (to 0 for user mode)
+    sstatus |= SSTATUS_SPIE;        // enable interrupts after return
     w_sstatus(sstatus);
 
     // prepare registers for entry in trap handler
@@ -109,7 +105,7 @@ handle_device_interrupt(void)
 {
     uint32_t scause = r_scause();
     ASSERT((scause >> 31) > 0);  // must be an interrupt
-    uint32_t exception_code = scause & MCAUSE_EXC_CODE_MASK;
+    uint32_t exception_code = scause & SCAUSE_EXC_CODE_MASK;
 
     if (exception_code == CAUSE_TIMER) {
         handle_timer_interrupt();
@@ -122,7 +118,7 @@ handle_device_interrupt(void)
 void
 handle_timer_interrupt(void)
 {
-    putc('.');
+    uart_putc('.');
     tick_counter++;
     wakeup((void *) &tick_counter);
     // TODO robust write of mtimecmp

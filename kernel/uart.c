@@ -12,17 +12,17 @@
 #define LSR_RX_READY        (1 << 0)
 #define LSR_TX_IDLE         (1 << 5)
 
-void putc(char c) {
+void uart_putc(char c) {
     while ((ReadReg(LSR) & LSR_TX_IDLE) == 0) ;
     WriteReg(THR, c);
 }
 
-char getc() {
+char uart_getc() {
     while ((ReadReg(LSR) & LSR_RX_READY) == 0) ;
     return ReadReg(RHR);
 }
 
-void puts(const char *s) {
-    while (*s) putc(*s++);
+void uart_puts(const char *s) {
+    while (*s) uart_putc(*s++);
 }
 

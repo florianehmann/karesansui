@@ -27,7 +27,7 @@ sys_puts(void)
     // TODO handle pointer into process memory appropriately
     //      once virtual memory is used
     char *str = (char *) get_syscall_arg_raw(0);
-    puts(str);
+    uart_puts(str);
     return 0;
 }
 
@@ -66,12 +66,12 @@ syscall(void)
         p->trapframe.a0 = syscalls[syscall_number]();
     } else {
         printint(p->pid, 10, 0);
-        putc(' ');
-        puts(p->name);
-        putc(' ');
-        puts("Unknown syscall a7=");
+        uart_putc(' ');
+        uart_puts(p->name);
+        uart_putc(' ');
+        uart_puts("Unknown syscall a7=");
         printint(syscall_number, 10, 0);
-        puts("\n");
+        uart_puts("\n");
 
         p->trapframe.a0 = -1;
     }

@@ -1,23 +1,17 @@
 #pragma once
 
-// TODO rename constants for supervisor mode
+#define SSTATUS_SIE             (1u << 1)
+#define SSTATUS_SPIE            (1u << 5)
+#define SSTATUS_SPP             (1u << 8)
 
-#define MSTATUS_MIE             (1 << 3)
-#define MSTATUS_MPIE            (1 << 7)
-#define MSTATUS_MPP_MASK        (3 << 11)
-#define MSTATUS_MPP_M           (3 << 11)
-#define MSTATUS_MPP_S           (1 << 11)
-#define MSTATUS_MPP_U           (0 << 11)
+#define SCAUSE_EXC_CODE_MASK    0x7fffffffUL
 
-#define MCAUSE_EXC_CODE_MASK    0x7fffffffUL
-
-#define MIE_MTIE                (1 << 7)
+#define SIE_STIE                (1u << 5)
 
 #define CAUSE_ILLEGAL_INSTR     2
 #define CAUSE_TIMER             7
 #define CAUSE_ECALL_FROM_U      8
 #define CAUSE_ECALL_FROM_S      9
-#define CAUSE_ECALL_FROM_M      11
 
 // TODO: find better place for it
 #define CLINT                   0x02000000UL
@@ -149,19 +143,19 @@ ecall(void)
 static inline int
 interrupts_enabled(void)
 {
-    return ((r_sstatus() & MSTATUS_MIE) != 0);
+    return ((r_sstatus() & SSTATUS_SIE) != 0);
 }
 
 static inline void
 enable_interrupts(void)
 {
-    w_sstatus(r_sstatus() | MSTATUS_MIE);
+    w_sstatus(r_sstatus() | SSTATUS_SIE);
 }
 
 static inline void
 disable_interrupts(void)
 {
-    w_sstatus(r_sstatus() & ~MSTATUS_MIE);
+    w_sstatus(r_sstatus() & ~SSTATUS_SIE);
 }
 
 #endif // __ASSEMBLER__

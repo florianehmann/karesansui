@@ -5,7 +5,7 @@
 static const char digits[] = "0123456789abcdef";
 
 void
-printint(uint32_t number, int base, int is_signed)
+printint(uint32_t number, uint32_t base, int is_signed)
 {
     int negative = 0;
     uint32_t x;
@@ -23,28 +23,27 @@ printint(uint32_t number, int base, int is_signed)
     } while ((x /= base) != 0);
 
     if (negative)
-        putc('-');
+        uart_putc('-');
 
     while (i > 0)
-        putc(buf[--i]);
+        uart_putc(buf[--i]);
 }
 
 void
 panic(const char *msg)
 {
-    w_sstatus(r_sstatus() & ~MSTATUS_MIE);
     disable_interrupts();
-    putc('\n');
-    puts("scause = 0x");
+    uart_putc('\n');
+    uart_puts("scause = 0x");
     printint(r_scause(), 16, 0);
-    puts(", sepc = 0x");
+    uart_puts(", sepc = 0x");
     printint(r_sepc(), 16, 0);
-    puts(", stval = 0x");
+    uart_puts(", stval = 0x");
     printint(r_stval(), 16, 0);
-    puts("\n");
-    puts("panic: ");
-    puts(msg);
-    putc('\n');
+    uart_puts("\n");
+    uart_puts("panic: ");
+    uart_puts(msg);
+    uart_putc('\n');
 
     // exit emulator
     *((volatile uint32_t *) 0x00100000) = 0x3333 | (1 << 16);

@@ -1,0 +1,9 @@
+CompileFlags:
+  Add: [-Wshadow, -Wconversion, -Wstrict-prototypes, -Wwrite-strings, -Wundef, -Wvla, -Wimplicit-fallthrough]
+
+Diagnostics:
+  ClangTidy:
+    Add: [bugprone-*, misc-*]
+    Remove:
+      - bugprone-easily-swappable-parameters
+      - misc-include-cleaner

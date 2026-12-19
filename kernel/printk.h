@@ -10,5 +10,5 @@
     } \
 } while (0)
 
-void printint(uint32_t, int, int);
+void printint(uint32_t, uint32_t, int);
 void panic(const char *) __attribute__((noreturn));

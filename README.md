@@ -24,3 +24,10 @@ make qemu
 
 To exit the emulation in QEMU, press `Ctrl+A X`.
 
+## Renewing Flags for Clangd
+
+To renew the `compile_commands.json` file, run
+```bash
+bear -- make -B
+```
+

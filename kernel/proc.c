@@ -97,7 +97,7 @@ dummy_a(void)
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
-        current_time = r_mtime();
+        current_time = r_time();
         if (current_time - last_print > 1000000) {
             uart_putc('A');
             last_print = current_time;
@@ -114,7 +114,7 @@ dummy_b(void)
     uint64_t last_print = 0;
     uint64_t current_time = 0;
     while (1) {
-        current_time = r_mtime();
+        current_time = r_time();
         if (current_time - last_print > 1000000) {
             uart_putc('B');
             last_print = current_time;

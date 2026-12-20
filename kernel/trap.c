@@ -2,6 +2,7 @@
 #include "printk.h"
 #include "proc.h"
 #include "riscv.h"
+#include "sbi.h"
 #include "syscall.h"
 #include "uart.h"
 
@@ -121,7 +122,6 @@ handle_timer_interrupt(void)
     uart_putc('.');
     tick_counter++;
     wakeup((void *) &tick_counter);
-    // TODO robust write of mtimecmp
     // TODO find better place for timer constant
-    MTIMECMP(0) = r_mtime() + 10000000;
+    sbi_set_timer(r_time() + 10000000);
 }

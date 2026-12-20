@@ -131,7 +131,7 @@ trap_entry:
     STORE_CONTEXT
     call    trap_handler
     RESTORE_CONTEXT
-    mret
+    sret
 
 .Ltrap_handler_body_user:
     # sp holds pointer to process trapframe
@@ -148,7 +148,7 @@ trap_entry:
     csrw    sscratch, zero
 
     # store user pc
-    csrr    t0, mepc
+    csrr    t0, sepc
     sw      t0, TF_USER_PC(s0)
 
     # switch to kernel stack
@@ -164,5 +164,5 @@ userret:
     csrr    sp, sscratch
     RESTORE_USER_REGS sp
     lw      sp, TF_SP(sp)
-    mret
+    sret
 

@@ -9,32 +9,26 @@
 #define SIE_STIE                (1u << 5)
 
 #define CAUSE_ILLEGAL_INSTR     2
-#define CAUSE_TIMER             7
+#define CAUSE_TIMER             5
 #define CAUSE_ECALL_FROM_U      8
 #define CAUSE_ECALL_FROM_S      9
-
-// TODO: find better place for it
-#define CLINT                   0x02000000UL
-#define MTIME_L                 (*(volatile uint32_t *) (CLINT + 0xbff8))
-#define MTIME_H                 (*(volatile uint32_t *) (CLINT + 0xbff8 + 4))
-#define MTIMECMP(h)             (*(volatile uint64_t *) (CLINT + 0x4000 + 8*(h)))
 
 #ifndef __ASSEMBLER__
 
 #include <stdint.h>
 
-// --- timer reading and writing ---
-// TODO replace with SBI call
+// --- read time value ---
 static inline uint64_t
-r_mtime(void)
+r_time(void)
 {
-    uint32_t mtime_h, mtime_l;
-    do {
-        mtime_h = MTIME_H;
-        mtime_l = MTIME_L;
-    } while (mtime_h != MTIME_H);
+    uint32_t hi_first, hi_second, lo;
+    do { // NOLINT(bugprone-infinite-loop), break condition variables are indeed updated by assembly
+        asm volatile("rdtimeh %0" : "=r"(hi_first));
+        asm volatile("rdtime %0" : "=r"(lo));
+        asm volatile("rdtimeh %0" : "=r"(hi_second));
+    } while (hi_first != hi_second);
 
-    return (((uint64_t) mtime_h) << 32) | mtime_l;
+    return (((uint64_t) hi_first) << 32) | lo;
 }
 
 // --- Hart ID, kept in tp by convention ---

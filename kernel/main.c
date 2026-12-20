@@ -1,11 +1,12 @@
 #include <stdint.h>
 #include "proc.h"
 #include "riscv.h"
+#include "sbi.h"
 
 static void
 timer_init(void)
 {
-    MTIMECMP(get_hart_id()) = r_mtime();
+    sbi_set_timer(r_time());
     w_sie(r_sie() | SIE_STIE);
 }
 

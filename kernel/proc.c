@@ -1,13 +1,11 @@
 #include "proc.h"
+#include "param.h"
 #include "printk.h"
 #include "riscv.h"
 #include "string.h"
 #include "syscall.h"
 #include "trap.h"
 #include "uart.h"
-
-#define NTASK               3       // fixed for now
-#define PROC_STACK_SIZE     1024
 
 struct hart hart_state;
 
@@ -98,7 +96,7 @@ dummy_a(void)
     uint64_t current_time = 0;
     while (1) {
         current_time = r_time();
-        if (current_time - last_print > 1000000) {
+        if (current_time - last_print > 5 * TIMER_DELAY) {
             uart_putc('A');
             last_print = current_time;
             register_sleep((void *) &tick_counter);
@@ -115,7 +113,7 @@ dummy_b(void)
     uint64_t current_time = 0;
     while (1) {
         current_time = r_time();
-        if (current_time - last_print > 1000000) {
+        if (current_time - last_print > 5 * TIMER_DELAY) {
             uart_putc('B');
             last_print = current_time;
             register_sleep((void *) &tick_counter);

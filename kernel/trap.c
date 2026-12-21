@@ -1,4 +1,5 @@
 #include "trap.h"
+#include "param.h"
 #include "printk.h"
 #include "proc.h"
 #include "riscv.h"
@@ -123,5 +124,5 @@ handle_timer_interrupt(void)
     tick_counter++;
     wakeup((void *) &tick_counter);
     // TODO find better place for timer constant
-    sbi_set_timer(r_time() + 10000000);
+    sbi_set_timer(r_time() + TIMER_DELAY);
 }

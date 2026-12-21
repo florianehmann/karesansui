@@ -42,7 +42,7 @@ gdb: build/kare.elf
 	riscv64-elf-gdb -x gdbinit $<
 
 test: LOG = build/smoke_test.log
-test: TIMEOUT = 5
+test: TIMEOUT = 1
 test: build/kare.elf
 	@timeout --foreground $(TIMEOUT) $(QEMU) $(QEMUOPTS) > $(LOG) 2>$(LOG).err ; \
 	status=$$?; \
